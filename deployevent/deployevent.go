@@ -24,10 +24,10 @@ type Event struct {
 	GreenhousePlugin *GreenhousePlugin `json:"greenhouse_plugin,omitempty"`
 	MCP              *MCP              `json:"mcp,omitempty"`
 	// Exactly one of the following fields must be filled.
-	HelmReleases    []*HelmRelease             `json:"helm-release,omitempty"`
-	TerraformRuns   []*TerraformRun            `json:"terraform-runs,omitempty"`
-	ADDeployment    *ActiveDirectoryDeployment `json:"active-directory-deployment,omitempty"`
-	VolumeMigration *VolumeMigration           `json:"volume_migration,omitempty"`
+	HelmReleases  []*HelmRelease             `json:"helm-release,omitempty"`
+	TerraformRuns []*TerraformRun            `json:"terraform-runs,omitempty"`
+	ADDeployment  *ActiveDirectoryDeployment `json:"active-directory-deployment,omitempty"`
+	SVMMigration  *SVMMigration              `json:"svm_migration,omitempty"`
 }
 
 // GitRepo appears in type Event. It describes the state of a Git repository
@@ -104,41 +104,41 @@ type ActiveDirectoryDeployment struct {
 	DurationSeconds *uint64    `json:"duration,omitempty"`
 }
 
-// VolumeMigration appears in type Event. It describes a Migration of virtual storage
-// volume from one physical hardware to another.
-type VolumeMigration struct {
-	Outcome         Outcome             `json:"outcome"`
-	Summary         string              `json:"summary"`
-	Service         string              `json:"service"`
-	Volume          string              `json:"volume"`
-	SourceCluster   StorageCluster      `json:"source_cluster"`
-	TargetCluster   StorageCluster      `json:"target_cluster"`
-	StartedAt       time.Time           `json:"started_at"`
-	FinishedAt      time.Time           `json:"finished_at"`
-	Execution       ExecutionParams     `json:"execution"`
-	RelatedIncident string              `json:"related_incident"`
-	Requester       VolumeMigrationUser `json:"requester"`
-	Assessment      json.RawMessage     `json:"assessment"`
+// SVMMigration appears in type Event. It describes a migration of a storage
+// virtual machine (SVM) from one physical storage cluster to another.
+type SVMMigration struct {
+	Outcome         Outcome          `json:"outcome"`
+	Summary         string           `json:"summary"`
+	Service         string           `json:"service"`
+	SVM             string           `json:"svm"`
+	SVMUsedTiB      float64          `json:"svm_used_tib"`
+	SourceCluster   StorageCluster   `json:"source_cluster"`
+	TargetCluster   StorageCluster   `json:"target_cluster"`
+	StartedAt       time.Time        `json:"started_at"`
+	FinishedAt      time.Time        `json:"finished_at"`
+	Execution       ExecutionParams  `json:"execution"`
+	RelatedIncident string           `json:"related_incident"`
+	Requester       SVMMigrationUser `json:"requester"`
+	Assessment      json.RawMessage  `json:"assessment"`
 }
 
-// VolumeMigrationUser appears in type VolumeMigration.
-type VolumeMigrationUser struct {
+// SVMMigrationUser appears in type SVMMigration.
+type SVMMigrationUser struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 }
 
-// ExecutionParams appears in type VolumeMigration.
+// ExecutionParams appears in type SVMMigration.
 type ExecutionParams struct {
 	Method         string `json:"method"`
 	HumanInTheLoop bool   `json:"human_in_the_loop"`
 }
 
-// StorageCluster appears in type VolumeMigration.
+// StorageCluster appears in type SVMMigration.
 type StorageCluster struct {
 	Name                               string        `json:"name"`
 	AvailabilityZone                   string        `json:"availability_zone"`
 	Datacenter                         string        `json:"datacenter"`
-	OverallUsedTiB                     float64       `json:"used_tib"`
 	ClusterAverageAggregateUsedPercent float64       `json:"cluster_avg_aggr_used_pct"`
 	Model                              string        `json:"model"`
 	HardwareState                      string        `json:"hardware_state"`
@@ -148,16 +148,16 @@ type StorageCluster struct {
 
 // StorageNode appears in type StorageCluster.
 type StorageNode struct {
-	Name                           string  `json:"name"`
-	Aggregate                      string  `json:"aggregate"`
-	AggregateUsedPercent           float64 `json:"aggr_used_pct"`
-	VolumeCount                    int     `json:"volume_count"`
-	AverageCPUUsedPercent          float64 `json:"avg_cpu_pct"`
-	MaxCPUUsedPercent              float64 `json:"max_cpu_pct"`
-	AverageLatencyMicroseconds     int     `json:"avg_latency_us"`
-	MaxLatencyMicroseconds         int     `json:"max_latency_us"`
-	AverageThroughputMbitPerSecond float64 `json:"avg_throughput_mb_s"`
-	MaxThroughputMbitPerSecond     float64 `json:"max_throughput_mb_s"`
+	Name                          string  `json:"name"`
+	Aggregate                     string  `json:"aggregate"`
+	AggregateUsedPercent          float64 `json:"aggr_used_pct"`
+	VolumeCount                   int     `json:"volume_count"`
+	AverageCPUUsedPercent         float64 `json:"avg_cpu_pct"`
+	MaxCPUUsedPercent             float64 `json:"max_cpu_pct"`
+	AverageLatencyMicroseconds    int     `json:"avg_latency_us"`
+	MaxLatencyMicroseconds        int     `json:"max_latency_us"`
+	AverageThroughputMiBPerSecond float64 `json:"avg_throughput_mib_s"`
+	MaxThroughputMiBPerSecond     float64 `json:"max_throughput_mib_s"`
 }
 
 // Outcome appears in type HelmRelease and TerraformRun. It describes the final
@@ -170,8 +170,8 @@ const (
 	OutcomeNotDeployed Outcome = "not-deployed"
 	// OutcomeSucceeded describes a Helm release that succeeded.
 	OutcomeSucceeded Outcome = "succeeded"
-	// OutcomeVolumeMigrationFailed describes a volume migration that failed
-	OutcomeVolumeMigrationFailed Outcome = "volume-migration-failed"
+	// OutcomeSVMMigrationFailed describes an SVM migration that failed.
+	OutcomeSVMMigrationFailed Outcome = "failed"
 	// OutcomeTerraformRunFailed describes a terraform run that failed
 	OutcomeTerraformRunFailed Outcome = "terraform-run-failed"
 	// OutcomeHelmUpgradeFailed describes a Helm release that failed during
@@ -193,7 +193,7 @@ const (
 // Helm release.
 func (o Outcome) IsKnownInputValue() bool {
 	switch o {
-	case OutcomeNotDeployed, OutcomeSucceeded, OutcomeHelmUpgradeFailed, OutcomeE2ETestFailed, OutcomeTerraformRunFailed, OutcomeADDeploymentFailed, OutcomeVolumeMigrationFailed:
+	case OutcomeNotDeployed, OutcomeSucceeded, OutcomeHelmUpgradeFailed, OutcomeE2ETestFailed, OutcomeTerraformRunFailed, OutcomeADDeploymentFailed, OutcomeSVMMigrationFailed:
 		return true
 	case OutcomePartiallyDeployed:
 		return false // not acceptable on an individual release, can only appear as result of Event.CombinedOutcome()
@@ -241,15 +241,15 @@ func (event Event) CombinedOutcome() Outcome {
 	if event.ADDeployment != nil {
 		allOutcomes = append(allOutcomes, event.ADDeployment.Outcome)
 	}
-	if event.VolumeMigration != nil {
-		allOutcomes = append(allOutcomes, event.VolumeMigration.Outcome)
+	if event.SVMMigration != nil {
+		allOutcomes = append(allOutcomes, event.SVMMigration.Outcome)
 	}
 
 	hasSucceeded := false
 	hasUndeployed := false
 	for _, outcome := range allOutcomes {
 		switch outcome {
-		case OutcomeHelmUpgradeFailed, OutcomeE2ETestFailed, OutcomeTerraformRunFailed, OutcomeADDeploymentFailed, OutcomeVolumeMigrationFailed:
+		case OutcomeHelmUpgradeFailed, OutcomeE2ETestFailed, OutcomeTerraformRunFailed, OutcomeADDeploymentFailed, OutcomeSVMMigrationFailed:
 			// specific failure forces the entire result to be that failure
 			return outcome
 		case OutcomeSucceeded:
@@ -289,10 +289,10 @@ func (event Event) CombinedStartDate() *time.Time {
 			t = ad.StartedAt
 		}
 	}
-	if event.VolumeMigration != nil {
-		vm := *event.VolumeMigration
-		if t.After(vm.StartedAt) {
-			t = &vm.StartedAt
+	if event.SVMMigration != nil {
+		svm := *event.SVMMigration
+		if t.After(svm.StartedAt) {
+			t = &svm.StartedAt
 		}
 	}
 	return t
