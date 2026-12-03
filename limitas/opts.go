@@ -15,7 +15,7 @@ type GenericReportOpts struct {
 	// If given, only report on services in this area.
 	Area Option[Area] `q:"area"`
 	// If given, only report on this service.
-	ServiceType Option[ServiceType] `q:"service"`
+	ServiceType Option[ServiceType] `q:"service"` // TODO: rename to Service for consistency (cf. Category vs. CategoryName)
 	// If given, only report on resources in this category.
 	Category Option[liquid.CategoryName] `q:"category"`
 	// If true, include an InfoReport in the result.

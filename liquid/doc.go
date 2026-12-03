@@ -23,59 +23,20 @@
 // Each liquid should be registered there with a service type that has the prefix "liquid-".
 // If a liquid uses vendor-specific APIs to interact with its service, its service type may include the vendor name.
 //
-// # Inside a resource: Usage, quota, capacity, overcommit
+// # Resources, commitments and rates
 //
-// Resources describe objects that are provisioned at some point and then kept around until they are later deleted.
-// Examples of resources include VMs in a compute service, volumes in a storage service, or floating IPs in a network service.
-// (This does not mean that each individual floating IP is a resource. The entire concept of "floating IPs" is the resource.)
-// Resource usage and capacity is always measured at a specific point in time, like for the Prometheus metric type "gauge".
+// Resources, commitments and rates in LIQUID generally follow the same semantics as for the [Limes v2 API].
+// If you are not familiar, please read the package documentation there first.
+// The following remarks apply specifically to LIQUID:
 //
-// All resources report a usage value for each Keystone project.
-// This describes how much of the resource is used by objects created within the project.
-// For example, the usage for the compute resource "cores" is the sum of all vCPUs allocated to each VM in that project.
-//
-// Some resources maintain a quota value for each Keystone project.
-// If so, the usage value must be meaningfully connected to the quota value:
-// Provisioning of new assets shall be rejected with "quota exceeded" if and only if usage would exceed quota afterwards.
-//
-// Some resources report a capacity value that applies to the entire OpenStack deployment.
-// For example, the capacity for the compute resource "cores" would be the total amount of CPU cores available across all hypervisors.
-//
-// This capacity value, as it is reported by the liquid, is also called "raw capacity".
-// Limes may be configured to apply an "overcommit factor" to obtain an "effective capacity".
-// For example, the compute resource "cores" is often overcommitted because most users do not put 100% load on their VMs all the time.
-// In this case, quota and usage values are in terms of effective capacity, even though the capacity value is in terms of raw capacity.
-//
-// Capacity and usage may be AZ-aware, in which case one value will be reported per availability zone (AZ).
-// Quota is only optionally modelled as AZ-aware since there are no OpenStack services that support AZ-aware quota at this time.
-//
-// # Resource commitments
-//
-// If configured in Limes, resources may allow for commitments to be created.
-// Within the context of LIQUID, a commitment represents a guarantee by the cloud platform that a specific project can provision a guaranteed minimum amount of a resource.
-// For example, if a project currently has a usage of 8 for the resource "network/routers", taking out a commitment for 10 routers would mean that the cloud guarantees that this project can provision 10 - 8 = 2 additional routers in the future.
-// Usage that is covered by a commitment shall turn back into a reservation when the corresponding objects are decommissioned.
-// For example, continuing the previous scenario, if the project with a commitment for 10 routers deletes 2 of their 8 routers, then the cloud shall guarantee that this project can provision 10 - 6 = 4 additional routers in the future.
-//
-// Each commitment refers to some amount of a resource being reserved for a specific project in a certain AZ.
-// Multiple commitments can be active at the same time for the same project, resource and AZ, in which case the guaranteed-deployable amount of resource will be equal to the sum of all active commitments.
-//
-// By default, resources in LIQUID do not care about commitments at all, and Limes will manage commitments purely based on the numbers provided by the liquid:
-// Commitments will be approved as long as there is enough unused capacity to cover the unused part of the commitment.
-// And quota will be given out in a way that seeks to guarantee the usability of existing commitments.
-//
-// If a liquid has access to a better way of guaranteeing commitments (e.g. by making explicit reservations in its service), it can take over commitment acceptance.
-// For resources with this behavior, Limes will present all changes to commitments to the liquid for approval.
-//
-// # Inside a rate: Usage
-//
-// Rates are measurements that only ever increase over time, similar to the Prometheus metric type "counter".
-// For example, if a compute service has the resource "VMs", it might have rates like "VM creations" or "VM deletions".
-// Rates describe countable events like in this example, or measurable transfers like "bytes received" or "bytes transferred" on network links.
-//
-// All rates report a usage value for each Keystone project.
-// Usage for each project must increase monotonically over time.
-// Usage may be AZ-aware, in which case one value will be reported per availability zone (AZ).
+//   - A liquid may only allow setting quota for a resource if the usage value is meaningfully connected to the quota value.
+//     That is, provisioning of new assets shall be rejected with "quota exceeded" if and only if usage would exceed quota afterwards.
+//   - By default, resources in LIQUID do not care about commitments at all, and Limes will manage commitments purely based on the numbers provided by the liquid.
+//     Commitments will be approved as long as there is enough unused capacity to cover the unused part of the commitment.
+//     And quota will be given out in a way that seeks to guarantee the usability of existing commitments.
+//   - If a liquid has access to a better way of guaranteeing commitments (e.g. by making explicit reservations in its service), it can take over commitment acceptance.
+//     For resources with this behavior, Limes will present all changes to commitments to the liquid for approval.
+//   - Rate limits are currently irrelevant for LIQUID. Liquids shall declare only those rates that track usage.
 //
 // # API structure
 //
@@ -139,6 +100,7 @@
 //   - On success, the response body payload must be of type [CommitmentChangeResponse].
 //
 // [Limes]: https://github.com/sapcc/limes
+// [Limes v2 API]: https://pkg.go.dev/github.com/sapcc/go-api-declarations/limitas
 // [OpenMetrics format]: https://github.com/OpenObservability/OpenMetrics/blob/master/specification/OpenMetrics.md
 // [Prometheus]: https://prometheus.io/
 package liquid
@@ -146,6 +108,10 @@ package liquid
 // ProjectUUID identifies a project known to Keystone.
 // This type is used to distinguish project UUIDs from other types of string values in structs and function signatures.
 type ProjectUUID string
+
+// DomainUUID identifies a project known to Keystone.
+// This type is used to distinguish project UUIDs from other types of string values in structs and function signatures.
+type DomainUUID string
 
 // CommitmentUUID identifies a project commitment within a liquid.
 // This type is used to distinguish commitment UUIDs from other types of string values in structs and function signatures.

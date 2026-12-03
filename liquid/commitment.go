@@ -213,6 +213,7 @@ func (req CommitmentChangeRequest) RequiresConfirmation() bool {
 
 			// otherwise, confirmation is required except if the changes can be explained by the following types of status changes:
 			//   - confirmed -> expired (based on a pre-determined schedule that was known at confirmation time)
+			//   - confirmed -> deleted (forced deletion initiated by cloud admin)
 			var (
 				// NOTE: This algorithm is purposefully written to never use subtractions.
 				// If the totals values provided in the request are incorrect, subtractions could overflow below zero.

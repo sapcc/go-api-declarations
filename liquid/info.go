@@ -255,7 +255,7 @@ func (i RateInfo) Clone() RateInfo {
 //
 // It appears in types [ServiceUsageRequest] and [ServiceQuotaRequest] if requested by the [ServiceInfo].
 type ProjectMetadata struct {
-	UUID   string         `json:"uuid"`
+	UUID   ProjectUUID    `json:"uuid"` // TODO: change type to ProjectUUID
 	Name   string         `json:"name"`
 	Domain DomainMetadata `json:"domain"`
 }
@@ -264,6 +264,6 @@ type ProjectMetadata struct {
 //
 // It appears in type [ProjectMetadata].
 type DomainMetadata struct {
-	UUID string `json:"uuid"`
+	UUID string `json:"uuid"` // TODO: change type to DomainUUID
 	Name string `json:"name"`
 }
