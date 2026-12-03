@@ -6,7 +6,6 @@ package ratesv2
 import (
 	. "go.xyrillian.de/gg/option"
 
-	limesrates "github.com/sapcc/go-api-declarations/limes/rates"
 	"github.com/sapcc/go-api-declarations/limitas"
 )
 
@@ -50,10 +49,10 @@ type CategoryInfoReport struct {
 // RateInfoReport contains details about a rate.
 // It appears in [CategoryInfoReport].
 type RateInfoReport struct {
-	DisplayName          string                    `json:"display_name"`
-	Unit                 limitas.Unit              `json:"unit,omitzero"`
-	Topology             limitas.Topology          `json:"topology"`
-	HasUsage             bool                      `json:"has_usage"`
-	ProjectDefaultLimit  uint64                    `json:"project_default_limit,omitempty"`
-	ProjectDefaultWindow Option[limesrates.Window] `json:"project_default_window,omitzero"`
+	DisplayName          string                 `json:"display_name"`
+	Unit                 limitas.Unit           `json:"unit,omitzero"`
+	Topology             limitas.Topology       `json:"topology"`
+	HasUsage             bool                   `json:"has_usage"`
+	ProjectDefaultLimit  uint64                 `json:"project_default_limit,omitempty"`
+	ProjectDefaultWindow Option[limitas.Window] `json:"project_default_window,omitzero"`
 }

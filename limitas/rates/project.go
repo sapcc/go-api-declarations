@@ -6,7 +6,6 @@ package ratesv2
 import (
 	. "go.xyrillian.de/gg/option"
 
-	limesrates "github.com/sapcc/go-api-declarations/limes/rates"
 	"github.com/sapcc/go-api-declarations/limitas"
 )
 
@@ -65,12 +64,12 @@ type ProjectRateReport struct {
 	UsageAsBigint Option[string] `json:"usage_as_bigint,omitzero"`
 	// ProjectLimit and ProjectWindow can be set by a project admin.
 	// If the rate does not have a local project rate limit, this will be None.
-	ProjectLimit  Option[uint64]            `json:"project_limit,omitzero"`
-	ProjectWindow Option[limesrates.Window] `json:"project_window,omitzero"`
+	ProjectLimit  Option[uint64]         `json:"project_limit,omitzero"`
+	ProjectWindow Option[limitas.Window] `json:"project_window,omitzero"`
 }
 
 // ProjectRatePatchRequest is the request payload format for PATCH /v2/rates/:service_type/:rate_name/projects/:project_uuid.
 type ProjectRatePatchRequest struct {
 	Limit  Option[limitas.Uint64OrNegativeOne] `json:"limit"`           // -1 means infinite (remove the Limit)
-	Window Option[limesrates.Window]           `json:"window,omitzero"` // has to be Some() when Limit.IsSome() and value != -1
+	Window Option[limitas.Window]              `json:"window,omitzero"` // has to be Some() when Limit.IsSome() and value != -1
 }

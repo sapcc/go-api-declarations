@@ -8,7 +8,6 @@ import (
 
 	. "go.xyrillian.de/gg/option"
 
-	limesrates "github.com/sapcc/go-api-declarations/limes/rates"
 	limesresources "github.com/sapcc/go-api-declarations/limes/resources"
 	"github.com/sapcc/go-api-declarations/limitas"
 )
@@ -99,9 +98,9 @@ type ProjectAvailabilityZoneReport struct {
 // ProjectHistoricalReport contains historical summed data for an availability zone.
 // It appears in [ProjectAvailabilityZoneReport].
 type ProjectHistoricalReport struct {
-	MinUsage uint64            `json:"min_usage"`
-	MaxUsage uint64            `json:"max_usage"`
-	Duration limesrates.Window `json:"duration"`
+	MinUsage uint64         `json:"min_usage"`
+	MaxUsage uint64         `json:"max_usage"`
+	Duration limitas.Window `json:"duration"`
 }
 
 // ProjectResourcePatchRequest is the request payload format for PATCH /v2/resources/:service_type/:resource_name/projects/:project_uuid.
