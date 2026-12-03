@@ -4,10 +4,9 @@
 package limitas
 
 import (
-	"encoding/json"
-	"errors"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
-	"strconv"
 	"time"
 
 	. "go.xyrillian.de/gg/option"
@@ -18,15 +17,15 @@ type RFC3339EncodedTime struct {
 	time.Time
 }
 
-// MarshalJSON implements the json.Marshaler interface.
-func (t RFC3339EncodedTime) MarshalJSON() ([]byte, error) {
-	return json.Marshal(t.UTC().Format(time.RFC3339))
+// MarshalJSONTo implements the [json.MarshalerTo] interface.
+func (t RFC3339EncodedTime) MarshalJSONTo(enc *jsontext.Encoder) error {
+	return json.MarshalEncode(enc, t.UTC().Format(time.RFC3339))
 }
 
-// UnmarshalJSON implements the json.Unmarshaler interface.
-func (t *RFC3339EncodedTime) UnmarshalJSON(buf []byte) error {
+// UnmarshalJSONFrom implements the [json.UnmarshalerFrom] interface.
+func (t *RFC3339EncodedTime) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	var s string
-	err := json.Unmarshal(buf, &s)
+	err := json.UnmarshalDecode(dec, &s)
 	if err != nil {
 		return err
 	}
@@ -49,15 +48,15 @@ func FromRFC3339EncodedTime(t RFC3339EncodedTime) time.Time {
 	return t.Time
 }
 
-// MarshalJSON implements the json.Marshaler interface.
-func (t RFC3339NanoEncodedTime) MarshalJSON() ([]byte, error) {
-	return json.Marshal(t.UTC().Format(time.RFC3339Nano))
+// MarshalJSONTo implements the [json.MarshalerTo] interface.
+func (t RFC3339NanoEncodedTime) MarshalJSONTo(enc *jsontext.Encoder) error {
+	return json.MarshalEncode(enc, t.UTC().Format(time.RFC3339Nano))
 }
 
-// UnmarshalJSON implements the json.Unmarshaler interface.
-func (t *RFC3339NanoEncodedTime) UnmarshalJSON(buf []byte) error {
+// UnmarshalJSONFrom implements the [json.UnmarshalerFrom] interface.
+func (t *RFC3339NanoEncodedTime) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	var s string
-	err := json.Unmarshal(buf, &s)
+	err := json.UnmarshalDecode(dec, &s)
 	if err != nil {
 		return err
 	}
@@ -69,46 +68,45 @@ func (t *RFC3339NanoEncodedTime) UnmarshalJSON(buf []byte) error {
 // All values < -1 will fail parsing.
 type Uint64OrNegativeOne Option[uint64]
 
-// UnmarshalJSON implements the json.Unmarshaler interface.
-func (t *Uint64OrNegativeOne) UnmarshalJSON(buf []byte) error {
-	if string(buf) == "null" {
-		return errors.New("cannot unmarshal null to Uint64OrNegativeOne")
+// UnmarshalJSONFrom implements the [json.UnmarshalerFrom] interface.
+func (t *Uint64OrNegativeOne) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+	if dec.PeekKind() != jsontext.KindNumber {
+		return fmt.Errorf("expected a number token for Uint64OrNegativeOne, but got a %s token", dec.PeekKind())
 	}
-	var value json.Number
-	err := json.Unmarshal(buf, &value)
+	token, err := dec.ReadToken()
 	if err != nil {
-		return fmt.Errorf("cannot unmarshal to Uint64OrNegativeOne: %w", err)
+		return err
 	}
-	stringValue := value.String()
-	if stringValue != "" && stringValue[0] == '-' {
-		negativeValue, err := strconv.ParseInt(stringValue, 10, 64)
-		if err != nil {
-			return fmt.Errorf("Uint64OrNegativeOne was negative but not parsable as int64 (was %q)", value)
-		}
-		if negativeValue == 0 {
-			*t = Uint64OrNegativeOne(Some(uint64(negativeValue)))
-			return nil
-		}
-		if negativeValue < -1 {
-			return fmt.Errorf("Uint64OrNegativeOne must be >= -1 (was %q)", value)
-		}
-		*t = Uint64OrNegativeOne(None[uint64]())
-	} else {
-		positiveValue, err := strconv.ParseUint(stringValue, 10, 64)
-		if err != nil {
-			return fmt.Errorf("Uint64OrNegativeOne was not parsable as uint64 (was %q)", value)
-		}
+
+	// option 1: uint64
+	positiveValue, err := token.Uint()
+	if err == nil {
 		*t = Uint64OrNegativeOne(Some(positiveValue))
+		return nil
 	}
+
+	// option 2: -1 (and technically -0 is also allowed)
+	negativeValue, err := token.Int()
+	if err != nil {
+		return err
+	}
+	if negativeValue == 0 {
+		*t = Uint64OrNegativeOne(Some(uint64(negativeValue)))
+		return nil
+	}
+	if negativeValue < -1 {
+		return fmt.Errorf("Uint64OrNegativeOne must be >= -1 (was %d)", negativeValue)
+	}
+	*t = Uint64OrNegativeOne(None[uint64]())
 	return nil
 }
 
-// MarshalJSON implements the json.Marshaler interface.
-func (t Uint64OrNegativeOne) MarshalJSON() ([]byte, error) {
+// MarshalJSONTo implements the [json.MarshalerTo] interface.
+func (t Uint64OrNegativeOne) MarshalJSONTo(enc *jsontext.Encoder) error {
 	if value, ok := t.AsOption().Unpack(); ok {
-		return json.Marshal(value)
+		return json.MarshalEncode(enc, value)
 	}
-	return []byte("-1"), nil
+	return enc.WriteToken(jsontext.Int(-1))
 }
 
 // AsOption converts the value to an Option[uint64]:
@@ -116,3 +114,12 @@ func (t Uint64OrNegativeOne) MarshalJSON() ([]byte, error) {
 func (t Uint64OrNegativeOne) AsOption() Option[uint64] {
 	return Option[uint64](t)
 }
+
+var (
+	_ json.MarshalerTo     = RFC3339EncodedTime{}
+	_ json.UnmarshalerFrom = &RFC3339EncodedTime{}
+	_ json.MarshalerTo     = RFC3339NanoEncodedTime{}
+	_ json.UnmarshalerFrom = &RFC3339EncodedTime{}
+	_ json.MarshalerTo     = Uint64OrNegativeOne{}
+	_ json.UnmarshalerFrom = &Uint64OrNegativeOne{}
+)
