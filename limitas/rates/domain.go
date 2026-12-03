@@ -7,7 +7,6 @@ import (
 	. "go.xyrillian.de/gg/option"
 
 	"github.com/sapcc/go-api-declarations/limitas"
-	"github.com/sapcc/go-api-declarations/liquid"
 )
 
 // DomainGetResponse is the response type for GET /v2/rates/domains(/:domain_uuid)?.
@@ -16,8 +15,8 @@ import (
 type DomainGetResponse struct {
 	// InfoReport is what GET /v2/rates/info would report.
 	// It is only returned when the respective query option with=info is set.
-	InfoReport    Option[InfoReport]      `json:"info,omitzero"`
-	DomainReports map[string]DomainReport `json:"domains"`
+	InfoReport    Option[InfoReport]                  `json:"info,omitzero"`
+	DomainReports map[limitas.DomainUUID]DomainReport `json:"domains"`
 }
 
 // DomainReport groups all services for one domain into areas,
@@ -25,7 +24,7 @@ type DomainGetResponse struct {
 // It appears in [DomainGetResponse].
 type DomainReport struct {
 	limitas.DomainMetadata
-	Areas map[string]DomainAreaReport `json:"service_areas"`
+	Areas map[limitas.Area]DomainAreaReport `json:"service_areas"`
 }
 
 // DomainAreaReport contains data for one area.
@@ -37,13 +36,13 @@ type DomainAreaReport struct {
 // DomainServiceReport contains data for one service.
 // It appears in [DomainAreaReport].
 type DomainServiceReport struct {
-	Categories map[liquid.CategoryName]DomainCategoryReport `json:"categories"`
+	Categories map[limitas.CategoryName]DomainCategoryReport `json:"categories"`
 }
 
 // DomainCategoryReport groups rates into categories, which are defined in the config.
 // It appears in [DomainServiceReport].
 type DomainCategoryReport struct {
-	Rates map[liquid.RateName]DomainRateReport `json:"rates"`
+	Rates map[limitas.RateName]DomainRateReport `json:"rates"`
 }
 
 // DomainRateReport contains data for one rate.

@@ -8,10 +8,8 @@ import (
 
 	. "go.xyrillian.de/gg/option"
 
-	"github.com/sapcc/go-api-declarations/limes"
 	limesresources "github.com/sapcc/go-api-declarations/limes/resources"
 	"github.com/sapcc/go-api-declarations/limitas"
-	"github.com/sapcc/go-api-declarations/liquid"
 )
 
 // ClusterGetResponse is the response type for GET /v2/resources/cluster.
@@ -28,7 +26,7 @@ type ClusterGetResponse struct {
 // which are defined in the config.
 // It appears in [ClusterGetResponse].
 type ClusterReport struct {
-	Areas map[string]ClusterAreaReport `json:"service_areas"`
+	Areas map[limitas.Area]ClusterAreaReport `json:"service_areas"`
 }
 
 // ClusterAreaReport contains data for one area.
@@ -43,21 +41,21 @@ type ClusterServiceReport struct {
 	// ScrapedAt is the most recent time at which capacity and usage data for this service within this
 	// cluster was successfully collected from the backend, or None if no usage data has been collected yet.
 	// It is only returned when the respective query option with=timing is set.
-	ScrapedAt  Option[limitas.RFC3339EncodedTime]            `json:"scraped_at,omitzero"`
-	Categories map[liquid.CategoryName]ClusterCategoryReport `json:"categories"`
+	ScrapedAt  Option[limitas.RFC3339EncodedTime]             `json:"scraped_at,omitzero"`
+	Categories map[limitas.CategoryName]ClusterCategoryReport `json:"categories"`
 }
 
 // ClusterCategoryReport groups resources into categories, which are defined in the config.
 // It appears in [ClusterServiceReport].
 type ClusterCategoryReport struct {
-	Resources map[liquid.ResourceName]ClusterResourceReport `json:"resources"`
+	Resources map[limitas.ResourceName]ClusterResourceReport `json:"resources"`
 }
 
 // ClusterResourceReport contains data for one resource.
 // It appears in [ClusterCategoryReport].
 type ClusterResourceReport struct {
 	// TODO: note which AZs can surface here, depending on topology and various scenarios.
-	AvailabilityZones map[limes.AvailabilityZone]ClusterAvailabilityZoneReport `json:"availability_zones"`
+	AvailabilityZones map[limitas.AvailabilityZone]ClusterAvailabilityZoneReport `json:"availability_zones"`
 }
 
 // ClusterAvailabilityZoneReport contains the data for an availability zone.
@@ -77,7 +75,7 @@ type ClusterAvailabilityZoneReport struct {
 	// It is populated sparsely, so that only status and durations which exist will appear .
 	// It is only returned when the resource supports commitments.
 	// It is only returned when the respective query option with=commitment_stats is set.
-	Committed map[liquid.CommitmentStatus]map[limesresources.CommitmentDuration]uint64 `json:"committed,omitempty"`
+	Committed map[CommitmentStatus]map[limesresources.CommitmentDuration]uint64 `json:"committed,omitempty"`
 	// CommittedConfirmedUnutilized is the sum of CommittedConfirmed - Usage for each project in this cluster.
 	// If computed as sum of CommittedConfirmed - sum of Usage, the result is semantically wrong (commitments cannot cover other projects).
 	// It is only returned when the resource supports commitments.

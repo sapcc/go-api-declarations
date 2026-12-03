@@ -6,10 +6,8 @@ package resourcesv2
 import (
 	. "go.xyrillian.de/gg/option"
 
-	"github.com/sapcc/go-api-declarations/limes"
 	limesresources "github.com/sapcc/go-api-declarations/limes/resources"
 	"github.com/sapcc/go-api-declarations/limitas"
-	"github.com/sapcc/go-api-declarations/liquid"
 )
 
 // DomainGetResponse is the response type for GET /v2/resources/domains(/:domain_uuid)?.
@@ -18,8 +16,8 @@ import (
 type DomainGetResponse struct {
 	// InfoReport is what GET /v2/resources/info would report.
 	// It is only returned when the respective query option with=info is set.
-	InfoReport    Option[InfoReport]      `json:"info,omitzero"`
-	DomainReports map[string]DomainReport `json:"domains"`
+	InfoReport    Option[InfoReport]                  `json:"info,omitzero"`
+	DomainReports map[limitas.DomainUUID]DomainReport `json:"domains"`
 }
 
 // DomainReport groups all services for one domain into areas,
@@ -27,7 +25,7 @@ type DomainGetResponse struct {
 // It appears in [DomainGetResponse].
 type DomainReport struct {
 	limitas.DomainMetadata
-	Areas map[string]DomainAreaReport `json:"service_areas"`
+	Areas map[limitas.Area]DomainAreaReport `json:"service_areas"`
 }
 
 // DomainAreaReport contains data for one area.
@@ -39,20 +37,20 @@ type DomainAreaReport struct {
 // DomainServiceReport contains data for one service.
 // It appears in [DomainAreaReport].
 type DomainServiceReport struct {
-	Categories map[liquid.CategoryName]DomainCategoryReport `json:"categories"`
+	Categories map[limitas.CategoryName]DomainCategoryReport `json:"categories"`
 }
 
 // DomainCategoryReport groups resources into categories, which are defined in the config.
 // It appears in [DomainServiceReport].
 type DomainCategoryReport struct {
-	Resources map[liquid.ResourceName]DomainResourceReport `json:"resources"`
+	Resources map[limitas.ResourceName]DomainResourceReport `json:"resources"`
 }
 
 // DomainResourceReport contains data for one resource.
 // It appears in [DomainCategoryReport].
 type DomainResourceReport struct {
 	// TODO: note which AZs can surface here, depending on topology and various scenarios.
-	AvailabilityZones map[limes.AvailabilityZone]DomainAvailabilityZoneReport `json:"availability_zones"`
+	AvailabilityZones map[limitas.AvailabilityZone]DomainAvailabilityZoneReport `json:"availability_zones"`
 }
 
 // DomainAvailabilityZoneReport contains the data for an availability zone.
@@ -64,7 +62,7 @@ type DomainAvailabilityZoneReport struct {
 	// It is populated sparsely, so that only status and durations which exist will appear.
 	// It is only returned when the resource supports commitments.
 	// It is only returned when the respective query option with=commitment_stats is set.
-	Committed map[liquid.CommitmentStatus]map[limesresources.CommitmentDuration]uint64 `json:"committed,omitempty"`
+	Committed map[CommitmentStatus]map[limesresources.CommitmentDuration]uint64 `json:"committed,omitempty"`
 	// CommittedConfirmedUnutilized is the sum of CommittedConfirmed - Usage for each project in this domain.
 	// If computed as sum of CommittedConfirmed - sum of Usage, the result is semantically wrong (commitments cannot cover other projects).
 	// It is only returned when the resource supports commitments.

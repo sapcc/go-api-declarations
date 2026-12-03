@@ -136,3 +136,9 @@
 //
 // [Limes v2 API]: https://pkg.go.dev/github.com/sapcc/go-api-declarations/limitas
 package resourcesv2
+
+import "github.com/sapcc/go-api-declarations/liquid"
+
+// CommitmentUUID identifies a commitment.
+// This type is used to distinguish commitment UUIDs from other types of string values in structs and function signatures.
+type CommitmentUUID = liquid.CommitmentUUID

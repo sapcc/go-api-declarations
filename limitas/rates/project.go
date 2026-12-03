@@ -8,7 +8,6 @@ import (
 
 	limesrates "github.com/sapcc/go-api-declarations/limes/rates"
 	"github.com/sapcc/go-api-declarations/limitas"
-	"github.com/sapcc/go-api-declarations/liquid"
 )
 
 // ProjectGetResponse is the response type for GET /v2/rates/projects(/:project_uuid)?.
@@ -17,14 +16,14 @@ import (
 type ProjectGetResponse struct {
 	// InfoReport is what GET /v2/rates/info would report.
 	// It is only returned when the respective query option with=info is set.
-	InfoReport    Option[InfoReport]                `json:"info,omitzero"`
-	DomainReports map[string]ProjectsByDomainReport `json:"domains"`
+	InfoReport    Option[InfoReport]                            `json:"info,omitzero"`
+	DomainReports map[limitas.DomainUUID]ProjectsByDomainReport `json:"domains"`
 }
 
 // ProjectsByDomainReport groups all projects for one domain.
 // It appears in [ProjectGetResponse].
 type ProjectsByDomainReport struct {
-	ProjectReports map[string]ProjectReport `json:"projects"`
+	ProjectReports map[limitas.ProjectUUID]ProjectReport `json:"projects"`
 }
 
 // ProjectReport groups all services for one project into areas,
@@ -32,7 +31,7 @@ type ProjectsByDomainReport struct {
 // It appears in [ProjectGetResponse].
 type ProjectReport struct {
 	limitas.ProjectMetadata
-	Areas map[string]ProjectAreaReport `json:"service_areas"`
+	Areas map[limitas.Area]ProjectAreaReport `json:"service_areas"`
 }
 
 // ProjectAreaReport contains data for one area.
@@ -47,14 +46,14 @@ type ProjectServiceReport struct {
 	// ScrapedAt is the most recent time at which usage data for this service within this
 	// project was successfully collected from the backend, or None if no usage data has been collected yet.
 	// It is only returned when the respective query option with=timing is set.
-	ScrapedAt  Option[limitas.RFC3339EncodedTime]            `json:"scraped_at,omitzero"`
-	Categories map[liquid.CategoryName]ProjectCategoryReport `json:"categories"`
+	ScrapedAt  Option[limitas.RFC3339EncodedTime]             `json:"scraped_at,omitzero"`
+	Categories map[limitas.CategoryName]ProjectCategoryReport `json:"categories"`
 }
 
 // ProjectCategoryReport groups rates into categories, which are defined in the config.
 // It appears in [ProjectServiceReport].
 type ProjectCategoryReport struct {
-	Rates map[liquid.RateName]ProjectRateReport `json:"rates"`
+	Rates map[limitas.RateName]ProjectRateReport `json:"rates"`
 }
 
 // ProjectRateReport contains data for one rate.

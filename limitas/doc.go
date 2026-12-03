@@ -43,4 +43,60 @@
 // [Limes]: https://github.com/sapcc/limes
 package limitas
 
+import "github.com/sapcc/go-api-declarations/liquid"
+
+// Area identifies a set of services.
+// Each service must belong to exactly one area.
+// This classification can be used to filter reports (see [GenericReportOpts]), or to organize UIs displaying data for several services.
+//
+// This type is used to distinguish area names from other types of string values in structs and function signatures.
+//
+// TODO: rename to AreaName for consistency?
+type Area string
+
+// ServiceType identifies a backend service that can have resources or rates.
+//
+// This type is used to distinguish service types from other types of string values in structs and function signatures.
+//
+// TODO: not congruent with the "service type" field from the Keystone catalog anymore -> rename to ServiceName for consistency?
+// TODO: if renaming, then also fix all instances of "service type" within prose (except where actually refering to the Keystone service catalog)
+type ServiceType string
+
+// CategoryName identifies a category, that is: a set of resources and rates within a service.
+// Each resource and rate must belong to exactly one category.
+// This classification can be used to filter reports (see [GenericReportOpts]), or to organize UIs displaying data for several services.
+//
+// This type is used to distinguish category names from other types of string values in structs and function signatures.
+type CategoryName = liquid.CategoryName
+
+// ResourceName identifies a resource within a service.
+//
+// This type is used to distinguish resource names from other types of string values in structs and function signatures.
+type ResourceName = liquid.ResourceName
+
+// RateName identifies a rate within a service.
+//
+// This type is used to distinguish rate names from other types of string values in structs and function signatures.
+type RateName = liquid.RateName
+
+// DomainUUID identifies a Keystone domain.
+// It appears in type [DomainMetadata].
+// Values of this type are called "domain_id" in other OpenStack services, but we call it UUID instead to distinguish it from integer IDs that Limes uses internally.
+//
+// This type is used to distinguish domain UUIDs from other types of string values in structs and function signatures.
+//
+// TODO: call this DomainID instead? (i.e. do we want to be consistent with OpenStack or consistent with Limes and LIQUID?)
+// TODO: if transitioning to DomainID, also rename all relevant instances of "uuid" e.g. in JSON field names
+type DomainUUID string
+
+// ProjectUUID identifies a project known to Keystone.
+// It appears in type [ProjectMetadata].
+// Values of this type are called "project_id" in other OpenStack services, but we call it UUID instead to distinguish it from integer IDs that Limes uses internally.
+//
+// This type is used to distinguish project UUIDs from other types of string values in structs and function signatures.
+//
+// TODO: call this ProjectID instead? (i.e. do we want to be consistent with OpenStack or consistent with Limes and LIQUID?)
+// TODO: if transitioning to ProjectID, also rename all relevant instances of "uuid" e.g. in JSON field names
+type ProjectUUID = liquid.ProjectUUID
+
 // TODO: switch all json:"..." tags from snake_case to camelCase for consistency with LIQUID

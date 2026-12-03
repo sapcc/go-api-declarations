@@ -7,7 +7,6 @@ import (
 	. "go.xyrillian.de/gg/option"
 
 	"github.com/sapcc/go-api-declarations/limitas"
-	"github.com/sapcc/go-api-declarations/liquid"
 )
 
 // ClusterGetResponse is the response type for GET /v2/rates/cluster.
@@ -24,7 +23,7 @@ type ClusterGetResponse struct {
 // which are defined in the config.
 // It appears in [ClusterGetResponse].
 type ClusterReport struct {
-	Areas map[string]ClusterAreaReport `json:"service_areas"`
+	Areas map[limitas.Area]ClusterAreaReport `json:"service_areas"`
 }
 
 // ClusterAreaReport contains data for one area.
@@ -36,13 +35,13 @@ type ClusterAreaReport struct {
 // ClusterServiceReport contains data for one service.
 // It appears in [ClusterAreaReport].
 type ClusterServiceReport struct {
-	Categories map[liquid.CategoryName]ClusterCategoryReport `json:"categories"`
+	Categories map[limitas.CategoryName]ClusterCategoryReport `json:"categories"`
 }
 
 // ClusterCategoryReport groups rates into categories, which are defined in the config.
 // It appears in [ClusterServiceReport].
 type ClusterCategoryReport struct {
-	Rates map[liquid.RateName]ClusterRateReport `json:"rates"`
+	Rates map[limitas.RateName]ClusterRateReport `json:"rates"`
 }
 
 // ClusterRateReport contains data for one rate.

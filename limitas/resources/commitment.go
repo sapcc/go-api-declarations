@@ -6,10 +6,8 @@ package resourcesv2
 import (
 	. "go.xyrillian.de/gg/option"
 
-	"github.com/sapcc/go-api-declarations/limes"
 	limesresources "github.com/sapcc/go-api-declarations/limes/resources"
 	"github.com/sapcc/go-api-declarations/limitas"
-	"github.com/sapcc/go-api-declarations/liquid"
 )
 
 // CommitmentList is the response payload format for GET /v2/commitments and POST /v2/commitments/:uuid/split.
@@ -19,17 +17,17 @@ type CommitmentList struct {
 
 // Commitment is the response payload format for GET /v2/resources/commitments/:uuid and several endpoints that create or modify commitments.
 type Commitment struct {
-	UUID liquid.CommitmentUUID `json:"uuid"`
+	UUID CommitmentUUID `json:"uuid"`
 	// Amount refers to the amount of resource that is committed, in terms of the unit of the committed resource.
 	Amount   uint64                            `json:"amount"`
 	Duration limesresources.CommitmentDuration `json:"duration"`
 
-	ProjectUUID      liquid.ProjectUUID     `json:"project_id,omitempty"`
-	ServiceType      limitas.ServiceType    `json:"service_type"`
-	ResourceName     liquid.ResourceName    `json:"resource_name"`
-	AvailabilityZone limes.AvailabilityZone `json:"availability_zone"`
+	ProjectUUID      limitas.ProjectUUID      `json:"project_id,omitempty"`
+	ServiceType      limitas.ServiceType      `json:"service_type"`
+	ResourceName     limitas.ResourceName     `json:"resource_name"`
+	AvailabilityZone limitas.AvailabilityZone `json:"availability_zone"`
 
-	Status liquid.CommitmentStatus `json:"status"`
+	Status CommitmentStatus `json:"status"`
 	// TransferStatus, TransferToken and TransferStartedAt are only shown while the commitment is marked for transfer.
 	TransferStatus    limesresources.CommitmentTransferStatus `json:"transfer_status,omitempty"`
 	TransferToken     Option[string]                          `json:"transfer_token,omitzero"`
@@ -71,17 +69,16 @@ type CommitmentRequest struct {
 	// Duration must be one of the values that appear in the resource's [ResourceInfoReport].
 	Duration limesresources.CommitmentDuration `json:"duration"`
 
-	ProjectUUID      liquid.ProjectUUID     `json:"project_id"`
-	ServiceType      limitas.ServiceType    `json:"service_type"`
-	ResourceName     liquid.ResourceName    `json:"resource_name"`
-	AvailabilityZone limes.AvailabilityZone `json:"availability_zone"`
+	ProjectUUID      limitas.ProjectUUID      `json:"project_id"`
+	ServiceType      limitas.ServiceType      `json:"service_type"`
+	ResourceName     limitas.ResourceName     `json:"resource_name"`
+	AvailabilityZone limitas.AvailabilityZone `json:"availability_zone"`
 
 	// Status must be one of:
-	//   - liquid.CommitmentStatusPlanned
-	//   - liquid.CommitmentStatusPending
-	//   - liquid.CommitmentStatusConfirmed
-	//   - liquid.CommitmentStatusGuaranteed (TODO: coming soon)
-	Status liquid.CommitmentStatus `json:"status"`
+	//   - [CommitmentStatusPlanned]
+	//   - [CommitmentStatusPending]
+	//   - [CommitmentStatusConfirmed]
+	Status CommitmentStatus `json:"status"`
 	// ConfirmBy must be set for statuses "planned" and "guaranteed", and may not be set otherwise.
 	// Commitments created in status "pending" will have a ConfirmBy value equal to the current time.
 	ConfirmBy Option[limitas.RFC3339EncodedTime] `json:"confirm_by,omitzero"`
@@ -103,7 +100,7 @@ type CommitmentSplitRequest struct {
 
 // CommitmentMergeRequest is the request payload format for POST /v2/commitments/merge.
 type CommitmentMergeRequest struct {
-	CommitmentUUIDs []liquid.CommitmentUUID `json:"commitment_uuids"` // all must be in the same project AZ resource
+	CommitmentUUIDs []CommitmentUUID `json:"commitment_uuids"` // all must be in the same project AZ resource
 }
 
 // CommitmentRenewRequest is the request payload format for POST /v2/commitments/:uuid/renew.
@@ -114,15 +111,15 @@ type CommitmentRenewRequest struct {
 
 // CommitmentReceiveRequest is the request payload format for POST /v2/commitments/:uuid/receive.
 type CommitmentReceiveRequest struct {
-	TargetProjectUUID liquid.ProjectUUID `json:"target_project_id"`        // token scope must cover this project
-	TransferToken     string             `json:"transfer_token,omitempty"` // may be empty if token scope covers source project
-	Amount            Option[uint64]     `json:"amount,omitzero"`          // if set, split the commitment and only transfer this portion (TODO: only allow for TransferStatusPublic?)
+	TargetProjectUUID limitas.ProjectUUID `json:"target_project_id"`        // token scope must cover this project
+	TransferToken     string              `json:"transfer_token,omitempty"` // may be empty if token scope covers source project
+	Amount            Option[uint64]      `json:"amount,omitzero"`          // if set, split the commitment and only transfer this portion (TODO: only allow for TransferStatusPublic?)
 }
 
 // CommitmentConvertRequest is the request payload format for POST /v2/commitments/:uuid/convert.
 type CommitmentConvertRequest struct {
-	TargetServiceType  limitas.ServiceType `json:"target_service_type"`
-	TargetResourceName liquid.ResourceName `json:"target_resource_name"`
+	TargetServiceType  limitas.ServiceType  `json:"target_service_type"`
+	TargetResourceName limitas.ResourceName `json:"target_resource_name"`
 }
 
 // CommitmentConfiguration describes how commitments are configured for a given resource.
