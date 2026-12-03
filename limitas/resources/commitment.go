@@ -6,7 +6,6 @@ package resourcesv2
 import (
 	. "go.xyrillian.de/gg/option"
 
-	limesresources "github.com/sapcc/go-api-declarations/limes/resources"
 	"github.com/sapcc/go-api-declarations/limitas"
 )
 
@@ -19,8 +18,8 @@ type CommitmentList struct {
 type Commitment struct {
 	UUID CommitmentUUID `json:"uuid"`
 	// Amount refers to the amount of resource that is committed, in terms of the unit of the committed resource.
-	Amount   uint64                            `json:"amount"`
-	Duration limesresources.CommitmentDuration `json:"duration"`
+	Amount   uint64             `json:"amount"`
+	Duration CommitmentDuration `json:"duration"`
 
 	ProjectUUID      limitas.ProjectUUID      `json:"project_id,omitempty"`
 	ServiceType      limitas.ServiceType      `json:"service_type"`
@@ -29,9 +28,9 @@ type Commitment struct {
 
 	Status CommitmentStatus `json:"status"`
 	// TransferStatus, TransferToken and TransferStartedAt are only shown while the commitment is marked for transfer.
-	TransferStatus    limesresources.CommitmentTransferStatus `json:"transfer_status,omitempty"`
-	TransferToken     Option[string]                          `json:"transfer_token,omitzero"`
-	TransferStartedAt Option[limitas.RFC3339EncodedTime]      `json:"transfer_started_at,omitzero"`
+	TransferStatus    CommitmentTransferStatus           `json:"transfer_status,omitempty"`
+	TransferToken     Option[string]                     `json:"transfer_token,omitzero"`
+	TransferStartedAt Option[limitas.RFC3339EncodedTime] `json:"transfer_started_at,omitzero"`
 
 	CreatedAt limitas.RFC3339EncodedTime `json:"created_at"`
 	// CreatorUUID and CreatorName identify the user who created this commitment.
@@ -67,7 +66,7 @@ type CommitmentRequest struct {
 	DryRun bool   `json:"dry_run,omitempty"`
 	Amount uint64 `json:"amount"`
 	// Duration must be one of the values that appear in the resource's [ResourceInfoReport].
-	Duration limesresources.CommitmentDuration `json:"duration"`
+	Duration CommitmentDuration `json:"duration"`
 
 	ProjectUUID      limitas.ProjectUUID      `json:"project_id"`
 	ServiceType      limitas.ServiceType      `json:"service_type"`
@@ -89,8 +88,8 @@ type CommitmentRequest struct {
 // CommitmentPatchRequest is the request payload format for PATCH /v2/commitments/:uuid.
 // The current implementation will reject requests where more than one field is set at once.
 type CommitmentPatchRequest struct {
-	TransferStatus Option[limesresources.CommitmentTransferStatus] `json:"transfer_status,omitzero"`
-	Duration       Option[limesresources.CommitmentDuration]       `json:"duration,omitzero"` // may only be used to increase duration, not decrease it
+	TransferStatus Option[CommitmentTransferStatus] `json:"transfer_status,omitzero"`
+	Duration       Option[CommitmentDuration]       `json:"duration,omitzero"` // may only be used to increase duration, not decrease it
 }
 
 // CommitmentSplitRequest is the request payload format for POST /v2/commitments/:uuid/split.
@@ -105,8 +104,8 @@ type CommitmentMergeRequest struct {
 
 // CommitmentRenewRequest is the request payload format for POST /v2/commitments/:uuid/renew.
 type CommitmentRenewRequest struct {
-	Duration        limesresources.CommitmentDuration `json:"duration"`
-	NotifyOnConfirm bool                              `json:"notify_on_confirm,omitempty"`
+	Duration        CommitmentDuration `json:"duration"`
+	NotifyOnConfirm bool               `json:"notify_on_confirm,omitempty"`
 }
 
 // CommitmentReceiveRequest is the request payload format for POST /v2/commitments/:uuid/receive.
@@ -127,7 +126,7 @@ type CommitmentConvertRequest struct {
 // This appears as a field on resource reports, if the respective resource allows commitments.
 type CommitmentConfiguration struct {
 	// Allowed durations for commitments on this resource.
-	Durations []limesresources.CommitmentDuration `json:"durations"`
+	Durations []CommitmentDuration `json:"durations"`
 	// If shown, commitments must be created with `confirm_by` at or after this timestamp.
 	MinConfirmBy Option[limitas.RFC3339EncodedTime] `json:"min_confirm_by,omitzero"`
 }

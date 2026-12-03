@@ -32,3 +32,21 @@ const (
 	// Commitments in this status are obsolete, that is: They will not appear in commitment lists by default, and querying for them requires elevated permissions.
 	CommitmentStatusDeleted CommitmentStatus = "deleted"
 )
+
+// CommitmentTransferStatus is an enum containing the possible values of [Commitment.TransferStatus].
+// Possible values are enumerated below.
+type CommitmentTransferStatus string
+
+const (
+	// CommitmentTransferStatusNone means that the commitment is not marked for transfer.
+	// This is the default value.
+	CommitmentTransferStatusNone CommitmentTransferStatus = ""
+
+	// CommitmentTransferStatusPublic means that the commitment is marked for transfer,
+	// and is visible as such to all other projects.
+	CommitmentTransferStatusPublic CommitmentTransferStatus = "public"
+
+	// CommitmentTransferStatusUnlisted means that the commitment is marked for transfer,
+	// but the receiver needs to know the commitment's transfer token.
+	CommitmentTransferStatusUnlisted CommitmentTransferStatus = "unlisted"
+)

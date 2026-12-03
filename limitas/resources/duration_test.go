@@ -1,13 +1,15 @@
 // SPDX-FileCopyrightText: 2023 SAP SE or an SAP affiliate company
 // SPDX-License-Identifier: Apache-2.0
 
-package limesresources
+package resourcesv2
 
 import (
 	"encoding/json"
 	"reflect"
 	"testing"
 	"time"
+
+	"go.xyrillian.de/gg/assert"
 )
 
 func TestParseCommitmentDurationOK(t *testing.T) {
@@ -19,12 +21,12 @@ func TestParseCommitmentDurationOK(t *testing.T) {
 	}
 
 	for input, expected := range tests {
-		actual, err := ParseCommitmentDuration(input)
-		if err != nil {
-			t.Errorf("expected %q to parse, but got error: %s", input, err.Error())
-		} else if !reflect.DeepEqual(actual, expected) {
-			t.Errorf("expected %q to parse into %#v, but got %#v", input, expected, actual)
-		}
+		t.Run(input, func(t *testing.T) {
+			actual, err := ParseCommitmentDuration(input)
+			if assert.ErrEqual(t, err, nil) {
+				assert.Equal(t, actual, expected)
+			}
+		})
 	}
 }
 
@@ -37,14 +39,10 @@ func TestParseCommitmentDurationError(t *testing.T) {
 	}
 
 	for input, expected := range tests {
-		_, err := ParseCommitmentDuration(input)
-		actual := ""
-		if err != nil {
-			actual = err.Error()
-		}
-		if actual != expected {
-			t.Errorf("expected parse of %q to fail with %q, but got %q", input, expected, actual)
-		}
+		t.Run(input, func(t *testing.T) {
+			_, err := ParseCommitmentDuration(input)
+			assert.ErrEqual(t, err, expected)
+		})
 	}
 }
 
@@ -57,15 +55,12 @@ func TestSerializeCommitmentDuration(t *testing.T) {
 	}
 
 	for input, expected := range tests {
-		parsed, err := ParseCommitmentDuration(input)
-		if err != nil {
-			t.Errorf("expected %q to parse, but got error: %s", input, err.Error())
-		} else {
-			actual := parsed.String()
-			if actual != expected {
-				t.Errorf("expected canonical representation of %q to be %q, but got %q", input, expected, actual)
+		t.Run(input, func(t *testing.T) {
+			parsed, err := ParseCommitmentDuration(input)
+			if assert.ErrEqual(t, err, nil) {
+				assert.Equal(t, parsed.String(), expected)
 			}
-		}
+		})
 	}
 }
 

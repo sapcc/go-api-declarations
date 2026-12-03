@@ -8,7 +8,6 @@ import (
 
 	. "go.xyrillian.de/gg/option"
 
-	limesresources "github.com/sapcc/go-api-declarations/limes/resources"
 	"github.com/sapcc/go-api-declarations/limitas"
 )
 
@@ -75,7 +74,7 @@ type ClusterAvailabilityZoneReport struct {
 	// It is populated sparsely, so that only status and durations which exist will appear .
 	// It is only returned when the resource supports commitments.
 	// It is only returned when the respective query option with=commitment_stats is set.
-	Committed map[CommitmentStatus]map[limesresources.CommitmentDuration]uint64 `json:"committed,omitempty"`
+	Committed map[CommitmentStatus]map[CommitmentDuration]uint64 `json:"committed,omitempty"`
 	// CommittedConfirmedUnutilized is the sum of CommittedConfirmed - Usage for each project in this cluster.
 	// If computed as sum of CommittedConfirmed - sum of Usage, the result is semantically wrong (commitments cannot cover other projects).
 	// It is only returned when the resource supports commitments.
