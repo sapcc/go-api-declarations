@@ -41,6 +41,6 @@
 //
 // [Keystone token]: https://docs.openstack.org/api-ref/identity/v3/index.html#password-authentication-with-scoped-authorization
 // [Limes]: https://github.com/sapcc/limes
-package apiv2
+package limitas
 
 // TODO: switch all json:"..." tags from snake_case to camelCase for consistency with LIQUID

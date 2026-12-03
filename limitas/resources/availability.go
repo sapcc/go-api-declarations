@@ -5,7 +5,7 @@ package resourcesv2
 
 import (
 	"github.com/sapcc/go-api-declarations/limes"
-	"github.com/sapcc/go-api-declarations/limitas/common"
+	"github.com/sapcc/go-api-declarations/limitas"
 	"github.com/sapcc/go-api-declarations/liquid"
 )
 
@@ -17,7 +17,7 @@ type AvailabilityReport struct {
 // AreaAvailabilityReport groups services into areas, which are defined in the Limes config.
 // It appears in [AvailabilityReport].
 type AreaAvailabilityReport struct {
-	Services map[common.ServiceType]ServiceAvailabilityReport `json:"services"`
+	Services map[limitas.ServiceType]ServiceAvailabilityReport `json:"services"`
 }
 
 // ServiceAvailabilityReport contains details about a service.

@@ -8,7 +8,7 @@ import (
 
 	"github.com/sapcc/go-api-declarations/limes"
 	limesresources "github.com/sapcc/go-api-declarations/limes/resources"
-	"github.com/sapcc/go-api-declarations/limitas/common"
+	"github.com/sapcc/go-api-declarations/limitas"
 	"github.com/sapcc/go-api-declarations/liquid"
 )
 
@@ -25,7 +25,7 @@ type Commitment struct {
 	Duration limesresources.CommitmentDuration `json:"duration"`
 
 	ProjectUUID      liquid.ProjectUUID     `json:"project_id,omitempty"`
-	ServiceType      common.ServiceType     `json:"service_type"`
+	ServiceType      limitas.ServiceType    `json:"service_type"`
 	ResourceName     liquid.ResourceName    `json:"resource_name"`
 	AvailabilityZone limes.AvailabilityZone `json:"availability_zone"`
 
@@ -33,9 +33,9 @@ type Commitment struct {
 	// TransferStatus, TransferToken and TransferStartedAt are only shown while the commitment is marked for transfer.
 	TransferStatus    limesresources.CommitmentTransferStatus `json:"transfer_status,omitempty"`
 	TransferToken     Option[string]                          `json:"transfer_token,omitzero"`
-	TransferStartedAt Option[common.RFC3339EncodedTime]       `json:"transfer_started_at,omitzero"`
+	TransferStartedAt Option[limitas.RFC3339EncodedTime]      `json:"transfer_started_at,omitzero"`
 
-	CreatedAt common.RFC3339EncodedTime `json:"created_at"`
+	CreatedAt limitas.RFC3339EncodedTime `json:"created_at"`
 	// CreatorUUID and CreatorName identify the user who created this commitment.
 	// CreatorName is in the format `fmt.Sprintf("%s@%s", userName, userDomainName)`and intended for informational displays only.
 	CreatorUUID string `json:"creator_uuid,omitempty"`
@@ -43,12 +43,12 @@ type Commitment struct {
 	// CanBeDeleted will be true if the commitment can be deleted by the same user who saw this object in response to a GET query.
 	CanBeDeleted bool `json:"can_be_deleted,omitempty"`
 	// ConfirmBy is unset if and only if the commitment was created in status "confirmed".
-	ConfirmBy Option[common.RFC3339EncodedTime] `json:"confirm_by,omitzero"`
+	ConfirmBy Option[limitas.RFC3339EncodedTime] `json:"confirm_by,omitzero"`
 	// ConfirmedAt is only filled after the commitment was confirmed.
-	ConfirmedAt Option[common.RFC3339EncodedTime] `json:"confirmed_at,omitzero"`
-	ExpiresAt   common.RFC3339EncodedTime         `json:"expires_at"`
+	ConfirmedAt Option[limitas.RFC3339EncodedTime] `json:"confirmed_at,omitzero"`
+	ExpiresAt   limitas.RFC3339EncodedTime         `json:"expires_at"`
 	// UpdatedAt is updated at least every time any field of this type changes.
-	UpdatedAt common.RFC3339EncodedTime `json:"updated_at"`
+	UpdatedAt limitas.RFC3339EncodedTime `json:"updated_at"`
 
 	// NotifyOnConfirm can only be set if ConfirmBy is filled.
 	// If true, a mail notification will be set to the project owners when the commitment is confirmed.
@@ -72,7 +72,7 @@ type CommitmentRequest struct {
 	Duration limesresources.CommitmentDuration `json:"duration"`
 
 	ProjectUUID      liquid.ProjectUUID     `json:"project_id"`
-	ServiceType      common.ServiceType     `json:"service_type"`
+	ServiceType      limitas.ServiceType    `json:"service_type"`
 	ResourceName     liquid.ResourceName    `json:"resource_name"`
 	AvailabilityZone limes.AvailabilityZone `json:"availability_zone"`
 
@@ -84,7 +84,7 @@ type CommitmentRequest struct {
 	Status liquid.CommitmentStatus `json:"status"`
 	// ConfirmBy must be set for statuses "planned" and "guaranteed", and may not be set otherwise.
 	// Commitments created in status "pending" will have a ConfirmBy value equal to the current time.
-	ConfirmBy Option[common.RFC3339EncodedTime] `json:"confirm_by,omitzero"`
+	ConfirmBy Option[limitas.RFC3339EncodedTime] `json:"confirm_by,omitzero"`
 	// NotifyOnConfirm may not be set for commitments that are created in status "confirmed".
 	NotifyOnConfirm bool `json:"notify_on_confirm,omitempty"`
 }
@@ -121,7 +121,7 @@ type CommitmentReceiveRequest struct {
 
 // CommitmentConvertRequest is the request payload format for POST /v2/commitments/:uuid/convert.
 type CommitmentConvertRequest struct {
-	TargetServiceType  common.ServiceType  `json:"target_service_type"`
+	TargetServiceType  limitas.ServiceType `json:"target_service_type"`
 	TargetResourceName liquid.ResourceName `json:"target_resource_name"`
 }
 
@@ -132,5 +132,5 @@ type CommitmentConfiguration struct {
 	// Allowed durations for commitments on this resource.
 	Durations []limesresources.CommitmentDuration `json:"durations"`
 	// If shown, commitments must be created with `confirm_by` at or after this timestamp.
-	MinConfirmBy Option[common.RFC3339EncodedTime] `json:"min_confirm_by,omitzero"`
+	MinConfirmBy Option[limitas.RFC3339EncodedTime] `json:"min_confirm_by,omitzero"`
 }

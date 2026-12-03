@@ -7,7 +7,7 @@ import (
 	. "go.xyrillian.de/gg/option"
 
 	limesrates "github.com/sapcc/go-api-declarations/limes/rates"
-	"github.com/sapcc/go-api-declarations/limitas/common"
+	"github.com/sapcc/go-api-declarations/limitas"
 	"github.com/sapcc/go-api-declarations/liquid"
 )
 
@@ -31,14 +31,14 @@ type ProjectsByDomainReport struct {
 // which are defined in the config.
 // It appears in [ProjectGetResponse].
 type ProjectReport struct {
-	common.ProjectMetadata
+	limitas.ProjectMetadata
 	Areas map[string]ProjectAreaReport `json:"service_areas"`
 }
 
 // ProjectAreaReport contains data for one area.
 // It appears in [ProjectReport].
 type ProjectAreaReport struct {
-	Services map[common.ServiceType]ProjectServiceReport `json:"services"`
+	Services map[limitas.ServiceType]ProjectServiceReport `json:"services"`
 }
 
 // ProjectServiceReport contains data for one service.
@@ -47,7 +47,7 @@ type ProjectServiceReport struct {
 	// ScrapedAt is the most recent time at which usage data for this service within this
 	// project was successfully collected from the backend, or None if no usage data has been collected yet.
 	// It is only returned when the respective query option with=timing is set.
-	ScrapedAt  Option[common.RFC3339EncodedTime]             `json:"scraped_at,omitzero"`
+	ScrapedAt  Option[limitas.RFC3339EncodedTime]            `json:"scraped_at,omitzero"`
 	Categories map[liquid.CategoryName]ProjectCategoryReport `json:"categories"`
 }
 
@@ -72,6 +72,6 @@ type ProjectRateReport struct {
 
 // ProjectRatePatchRequest is the request payload format for PATCH /v2/rates/:service_type/:rate_name/projects/:project_uuid.
 type ProjectRatePatchRequest struct {
-	Limit  Option[common.Uint64OrNegativeOne] `json:"limit"`           // -1 means infinite (remove the Limit)
-	Window Option[limesrates.Window]          `json:"window,omitzero"` // has to be Some() when Limit.IsSome() and value != -1
+	Limit  Option[limitas.Uint64OrNegativeOne] `json:"limit"`           // -1 means infinite (remove the Limit)
+	Window Option[limesrates.Window]           `json:"window,omitzero"` // has to be Some() when Limit.IsSome() and value != -1
 }

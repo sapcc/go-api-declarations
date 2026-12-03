@@ -6,7 +6,7 @@ package resourcesv2
 import (
 	. "go.xyrillian.de/gg/option"
 
-	"github.com/sapcc/go-api-declarations/limitas/common"
+	"github.com/sapcc/go-api-declarations/limitas"
 	"github.com/sapcc/go-api-declarations/liquid"
 )
 
@@ -23,8 +23,8 @@ type InfoReport struct {
 // AreaInfoReport groups services into areas, which are defined in the Limes config.
 // It appears in [InfoReport].
 type AreaInfoReport struct {
-	DisplayName string                                   `json:"display_name"`
-	Services    map[common.ServiceType]ServiceInfoReport `json:"services"`
+	DisplayName string                                    `json:"display_name"`
+	Services    map[limitas.ServiceType]ServiceInfoReport `json:"services"`
 }
 
 // ServiceInfoReport contains details about a service.
@@ -61,7 +61,7 @@ type ResourceInfoReport struct {
 type CommitmentConversionTarget struct {
 	FromAmount     uint64              `json:"from"`
 	ToAmount       uint64              `json:"to"`
-	TargetService  common.ServiceType  `json:"target_service"`
+	TargetService  limitas.ServiceType `json:"target_service"`
 	TargetResource liquid.ResourceName `json:"target_resource"`
 	OneWay         bool                `json:"one_way,omitempty"` // denotes whether this conversion can be reverted
 	AllowRounding  bool                `json:"allow_rounding,omitempty"`

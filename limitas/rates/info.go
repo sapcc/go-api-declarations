@@ -7,7 +7,7 @@ import (
 	. "go.xyrillian.de/gg/option"
 
 	limesrates "github.com/sapcc/go-api-declarations/limes/rates"
-	"github.com/sapcc/go-api-declarations/limitas/common"
+	"github.com/sapcc/go-api-declarations/limitas"
 	"github.com/sapcc/go-api-declarations/liquid"
 )
 
@@ -24,8 +24,8 @@ type InfoReport struct {
 // AreaInfoReport groups services into areas, which are defined in the config.
 // It appears in [InfoReport].
 type AreaInfoReport struct {
-	DisplayName string                                   `json:"display_name"`
-	Services    map[common.ServiceType]ServiceInfoReport `json:"services"`
+	DisplayName string                                    `json:"display_name"`
+	Services    map[limitas.ServiceType]ServiceInfoReport `json:"services"`
 }
 
 // ServiceInfoReport contains details about a service.

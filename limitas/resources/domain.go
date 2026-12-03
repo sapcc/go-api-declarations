@@ -8,7 +8,7 @@ import (
 
 	"github.com/sapcc/go-api-declarations/limes"
 	limesresources "github.com/sapcc/go-api-declarations/limes/resources"
-	"github.com/sapcc/go-api-declarations/limitas/common"
+	"github.com/sapcc/go-api-declarations/limitas"
 	"github.com/sapcc/go-api-declarations/liquid"
 )
 
@@ -26,14 +26,14 @@ type DomainGetResponse struct {
 // which are defined in the config.
 // It appears in [DomainGetResponse].
 type DomainReport struct {
-	common.DomainMetadata
+	limitas.DomainMetadata
 	Areas map[string]DomainAreaReport `json:"service_areas"`
 }
 
 // DomainAreaReport contains data for one area.
 // It appears in [DomainReport].
 type DomainAreaReport struct {
-	Services map[common.ServiceType]DomainServiceReport `json:"services"`
+	Services map[limitas.ServiceType]DomainServiceReport `json:"services"`
 }
 
 // DomainServiceReport contains data for one service.

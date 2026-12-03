@@ -10,7 +10,7 @@ import (
 
 	"github.com/sapcc/go-api-declarations/limes"
 	limesresources "github.com/sapcc/go-api-declarations/limes/resources"
-	"github.com/sapcc/go-api-declarations/limitas/common"
+	"github.com/sapcc/go-api-declarations/limitas"
 	"github.com/sapcc/go-api-declarations/liquid"
 )
 
@@ -34,7 +34,7 @@ type ClusterReport struct {
 // ClusterAreaReport contains data for one area.
 // It appears in [ClusterReport].
 type ClusterAreaReport struct {
-	Services map[common.ServiceType]ClusterServiceReport `json:"services"`
+	Services map[limitas.ServiceType]ClusterServiceReport `json:"services"`
 }
 
 // ClusterServiceReport contains data for one service.
@@ -43,7 +43,7 @@ type ClusterServiceReport struct {
 	// ScrapedAt is the most recent time at which capacity and usage data for this service within this
 	// cluster was successfully collected from the backend, or None if no usage data has been collected yet.
 	// It is only returned when the respective query option with=timing is set.
-	ScrapedAt  Option[common.RFC3339EncodedTime]             `json:"scraped_at,omitzero"`
+	ScrapedAt  Option[limitas.RFC3339EncodedTime]            `json:"scraped_at,omitzero"`
 	Categories map[liquid.CategoryName]ClusterCategoryReport `json:"categories"`
 }
 
