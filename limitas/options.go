@@ -17,9 +17,9 @@ import (
 // TODO: if renaming, then also fix all instances of "service type" within prose (except where actually refering to the Keystone service catalog)
 type ServiceType string
 
-// GenericReportOpts contains query parameter options shared between resources and rates reports.
-// It appears in the ReportOpts types of the subpackages.
-type GenericReportOpts struct {
+// GenericReportOptions contains query parameter options shared between resources and rates reports.
+// It appears in the ReportOptions types of the subpackages.
+type GenericReportOptions struct {
 	// Area is a grouping, used to filter for multiple services
 	Area Option[string] `q:"area"`
 	// ServiceType filters services by type

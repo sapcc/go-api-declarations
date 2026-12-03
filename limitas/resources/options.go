@@ -12,33 +12,33 @@ import (
 	"github.com/sapcc/go-api-declarations/liquid"
 )
 
-// ReportOpts contains query parameter options for resource reports.
-// It appears in types [ClusterReportOpts], [DomainReportOpts] and [ProjectReportOpts].
-type ReportOpts struct {
-	limitas.GenericReportOpts
+// ReportOptions contains query parameter options for resource reports.
+// It appears in types [ClusterReportOptions], [DomainReportOptions] and [ProjectReportOptions].
+type ReportOptions struct {
+	limitas.GenericReportOptions
 	// ResourceName filters resources by name
 	ResourceName Option[liquid.ResourceName] `q:"resource"`
 	// WithCommitmentStats enriches the response with Committed values
 	WithCommitmentStats bool `q:"with,value:commitment_stats"`
 }
 
-// ClusterReportOpts contains query parameter options for cluster resource reports.
-type ClusterReportOpts struct {
-	ReportOpts
+// ClusterReportOptions contains query parameter options for cluster resource reports.
+type ClusterReportOptions struct {
+	ReportOptions
 	// WithTiming enriches the response with ScrapedAt values
 	WithTiming bool `q:"with,value:timing"`
 	// WithSubcapacities enriches the response with Subcapacities values
 	WithSubcapacities bool `q:"with,value:subcapacities"`
 }
 
-// DomainReportOpts contains query parameter options for domain resource reports.
-type DomainReportOpts struct {
-	ReportOpts
+// DomainReportOptions contains query parameter options for domain resource reports.
+type DomainReportOptions struct {
+	ReportOptions
 }
 
-// ProjectReportOpts contains query parameter options for project resource reports.
-type ProjectReportOpts struct {
-	ReportOpts
+// ProjectReportOptions contains query parameter options for project resource reports.
+type ProjectReportOptions struct {
+	ReportOptions
 	// WithUserSpecifiedConstraints enriches the response with MaxQuota and ForbidAutogrowth values
 	WithUserSpecifiedConstraints bool `q:"with,value:constraints"`
 	// WithTiming enriches the response with ScrapedAt values which is only allowed for users with certain permissions
@@ -51,8 +51,8 @@ type ProjectReportOpts struct {
 	DomainUUID Option[string] `q:"domain_uuid"`
 }
 
-// CommitmentListOpts contains query parameters for GET /v2/commitments.
-type CommitmentListOpts struct {
+// CommitmentListOptions contains query parameters for GET /v2/commitments.
+type CommitmentListOptions struct {
 	// main filters; at least one of these must be given; the following are not compatible with each other
 	ProjectUUID Option[liquid.ProjectUUID] `q:"project_uuid"` // if given, must be below authenticated scope; if not given, shows all commitments within authenticated scope (except if OnlyPublic = true, see there)
 	OnlyPublic  bool                       `q:"public"`       // list all commitments in all projects that have transfer_status = "public" (for marketplace usecase)
