@@ -5,6 +5,7 @@ package resourcesv2
 
 import (
 	"database/sql/driver"
+	"encoding"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -30,8 +31,15 @@ type CommitmentDuration struct {
 
 var cdTokenRx = regexp.MustCompile(`^([0-9]*)\s*(second|minute|hour|day|month|year)s?$`)
 
-// ParseCommitmentDuration parses the string representation of a CommitmentDuration.
-// Acceptable inputs include "5 hours" and "1year,2 \t months,  3days".
+// ParseCommitmentDuration parses the string representation of a CommitmentDuration, recognizing the following syntax:
+//
+//   - The input may consist of a comma-separated sequence of fields, using the minimum number of commas
+//     (exactly one between fields, and none before the first or after the last field).
+//   - Each field must contain an unsigned integer value (that must fit into uint64) followed by a unit string.
+//   - The following words are acceptable unit strings: second, seconds, minute, minutes, hour, hours, day, days, month, months, year, years.
+//   - Within each field, the value and unit may be surrounded by any amount of ASCII whitespace.
+//
+// Examples of acceptable inputs include "5 hours" and "1year,2 \t months,  3days".
 func ParseCommitmentDuration(input string) (CommitmentDuration, error) {
 	var result CommitmentDuration
 	for field := range strings.SplitSeq(input, ",") {
@@ -45,7 +53,7 @@ func ParseCommitmentDuration(input string) (CommitmentDuration, error) {
 		}
 		amount, err := strconv.ParseUint(match[1], 10, 16) // 65536 days/months/years ought to be enough for everybody :)
 		if err != nil {
-			return CommitmentDuration{}, fmt.Errorf("could not parse CommitmentDuration %q: malformed field %q", input, field)
+			return CommitmentDuration{}, fmt.Errorf("could not parse CommitmentDuration %q: integer value malformed or out of range in field %q", input, field)
 		}
 		switch match[2] {
 		case "second":
@@ -69,7 +77,16 @@ func ParseCommitmentDuration(input string) (CommitmentDuration, error) {
 	return result, nil
 }
 
-// String returns the canonical string representation of this duration.
+// String returns the canonical string representation of this duration:
+//
+//   - Exactly one ASCII space is used to separate integer values and their units.
+//   - Units with a value of 0 are omitted.
+//   - Singular units are used for values of 1, plural units otherwise.
+//   - Fractions of a day are serialized using the lowest total integer amount across all possible units.
+//     For example, "2 hours, 30 minutes" is preferred over "150 minutes" because 2+30 < 150.
+//
+// If d holds a value that cannot be encoded in a way that [ParseCommitmentDuration] recognizes,
+// the empty string is returned instead.
 func (d CommitmentDuration) String() string {
 	var fields []string
 	format := func(amount uint, unit string) {
@@ -83,21 +100,50 @@ func (d CommitmentDuration) String() string {
 		}
 	}
 
+	if d.Years > math.MaxUint16 {
+		return ""
+	}
 	format(d.Years, "year")
+	if d.Months > math.MaxUint16 {
+		return ""
+	}
 	format(d.Months, "month")
+	if d.Days > math.MaxUint16 {
+		return ""
+	}
 	format(d.Days, "day")
+
 	duration := d.Short
+	if duration < 0 || duration%time.Second != 0 {
+		return ""
+	}
 
 	hours := duration / time.Hour
+	if hours > math.MaxUint16 {
+		return ""
+	}
 	duration -= hours * time.Hour //nolint:durationcheck // false positive
 	format(uint(hours), "hour")
 
 	minutes := duration / time.Minute
+	if minutes > math.MaxUint16 {
+		return ""
+	}
 	duration -= minutes * time.Minute //nolint:durationcheck // false positive
-	format(uint(minutes), "minute")
+	format(uint(minutes), "minute")   //nolint:gosec // no integer overflow is possible because of all previous checks
 
-	format(uint(duration/time.Second), "second")
+	format(uint(duration/time.Second), "second") //nolint:gosec // no integer overflow is possible because of all previous checks
 	return strings.Join(fields, ", ")
+}
+
+func (d CommitmentDuration) stringOrError() (string, error) {
+	s := d.String()
+	if s == "" {
+		return "", fmt.Errorf("unrepresentable value for CommitmentDuration: %d years + %d months + %d days + %s",
+			d.Years, d.Months, d.Days, d.Short.String(),
+		)
+	}
+	return s, nil
 }
 
 // AddTo adds this duration to the given time.
@@ -116,7 +162,11 @@ func (d CommitmentDuration) AddTo(t time.Time) time.Time {
 
 // MarshalJSONTo implements the [json.MarshalerTo] interface.
 func (d CommitmentDuration) MarshalJSONTo(enc *jsontext.Encoder) error {
-	return enc.WriteToken(jsontext.String(d.String()))
+	s, err := d.stringOrError()
+	if err == nil {
+		err = enc.WriteToken(jsontext.String(s))
+	}
+	return err
 }
 
 // UnmarshalJSONFrom implements the [json.UnmarshalerFrom] interface.
@@ -132,16 +182,19 @@ func (d *CommitmentDuration) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 
 var (
 	// prove interface implementations
-	_ json.MarshalerTo     = CommitmentDuration{}
-	_ json.UnmarshalerFrom = &CommitmentDuration{}
+	_ json.MarshalerTo         = CommitmentDuration{}
+	_ json.UnmarshalerFrom     = &CommitmentDuration{}
+	_ encoding.TextMarshaler   = CommitmentDuration{}
+	_ encoding.TextUnmarshaler = &CommitmentDuration{}
 )
 
-// MarshalText implements the encoding.TextMarshaler interface.
+// MarshalText implements the [encoding.TextMarshaler] interface.
 func (d CommitmentDuration) MarshalText() (text []byte, err error) {
-	return []byte(d.String()), nil
+	s, err := d.stringOrError()
+	return []byte(s), err
 }
 
-// UnmarshalText implements the encoding.TextUnmarshaler interface.
+// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
 func (d *CommitmentDuration) UnmarshalText(text []byte) (err error) {
 	*d, err = ParseCommitmentDuration(string(text))
 	return err
