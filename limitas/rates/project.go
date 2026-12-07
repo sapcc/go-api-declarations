@@ -4,6 +4,8 @@
 package ratesv2
 
 import (
+	"math/big"
+
 	. "go.xyrillian.de/gg/option"
 
 	"github.com/sapcc/go-api-declarations/limitas"
@@ -65,10 +67,8 @@ type ProjectRateReport struct {
 // ProjectAvailabilityZoneReport contains data for one availability zone.
 // It appears in [ProjectRateReport].
 type ProjectAvailabilityZoneReport struct {
-	// UsageAsBigint is a big.Int that has to be serialized as string.
-	// If the rate does not report usage and has no ProjectLimit, the rate is omitted from the ProjectCategoryReport.Rates map.
-	// If the rate does not report usage and has a ProjectLimit, this will be None.
-	UsageAsBigint Option[string] `json:"usage_as_bigint,omitzero"`
+	// If the rate does not report usage, this field will contain None.
+	Usage Option[*big.Int] `json:"usage,omitzero"`
 	// ProjectLimit and ProjectWindow can be set by a project admin.
 	// If the rate does not have a local project rate limit, this will be None.
 	ProjectLimit  Option[uint64]         `json:"project_limit,omitzero"`

@@ -112,7 +112,7 @@ type CommitmentRenewRequest struct {
 type CommitmentReceiveRequest struct {
 	TargetProjectUUID limitas.ProjectUUID `json:"target_project_id"`        // token scope must cover this project
 	TransferToken     string              `json:"transfer_token,omitempty"` // may be empty if token scope covers source project
-	Amount            Option[uint64]      `json:"amount,omitzero"`          // if set, split the commitment and only transfer this portion (TODO: only allow for TransferStatusPublic?)
+	Amount            Option[uint64]      `json:"amount,omitzero"`          // if set, split the commitment and only transfer this portion
 }
 
 // CommitmentConvertRequest is the request payload format for POST /v2/commitments/:uuid/convert.

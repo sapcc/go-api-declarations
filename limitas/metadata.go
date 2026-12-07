@@ -19,6 +19,5 @@ type ProjectMetadata struct {
 	// else it is the UUID of another project. This hierarchy can have multiple levels.
 	ParentUUID string `json:"parent_uuid"`
 
-	// TODO: s/DomainInfo/Domain/ for consistency with LIQUID?
-	DomainInfo DomainMetadata `json:"domain"`
+	Domain DomainMetadata `json:"domain"`
 }

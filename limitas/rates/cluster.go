@@ -4,6 +4,8 @@
 package ratesv2
 
 import (
+	"math/big"
+
 	. "go.xyrillian.de/gg/option"
 
 	"github.com/sapcc/go-api-declarations/limitas"
@@ -54,7 +56,6 @@ type ClusterRateReport struct {
 // ClusterAvailabilityZoneReport contains data for one availability zone.
 // It appears in [ClusterRateReport].
 type ClusterAvailabilityZoneReport struct {
-	// UsageAsBigint is a big.Int that has to be serialized as string.
-	// If the rate does not report usage, the rate is omitted from the ClusterCategoryReport.Rates map.
-	UsageAsBigint string `json:"usage_as_bigint"`
+	// If the rate does not report usage, this field will contain None.
+	Usage Option[*big.Int] `json:"usage,omitzero"`
 }

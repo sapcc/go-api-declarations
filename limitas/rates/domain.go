@@ -4,6 +4,8 @@
 package ratesv2
 
 import (
+	"math/big"
+
 	. "go.xyrillian.de/gg/option"
 
 	"github.com/sapcc/go-api-declarations/limitas"
@@ -55,7 +57,6 @@ type DomainRateReport struct {
 // DomainAvailabilityZoneReport contains data for one availability zone.
 // It appears in [DomainRateReport].
 type DomainAvailabilityZoneReport struct {
-	// UsageAsBigint is a big.Int that has to be serialized as string.
-	// If the rate does not report usage, the rate is omitted from the DomainCategoryReport.Rates map.
-	UsageAsBigint string `json:"usage_as_bigint"`
+	// If the rate does not report usage, this field will contain None.
+	Usage Option[*big.Int] `json:"usage,omitzero"`
 }
