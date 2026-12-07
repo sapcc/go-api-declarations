@@ -72,7 +72,7 @@ type CommitmentConversionRule struct {
 }
 
 // CommitmentTransferStatus is an enum.
-type CommitmentTransferStatus string
+type CommitmentTransferStatus = resourcesv2.CommitmentTransferStatus
 
 const (
 	// CommitmentTransferStatusNone is the default transfer status,

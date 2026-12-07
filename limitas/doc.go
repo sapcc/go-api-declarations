@@ -17,8 +17,8 @@
 //
 //   - A service is any backend service that can track resources or rates.
 //     Examples include Nova (the OpenStack compute service) or Cinder (the OpenStack block storage service).
-//   - Within a service, a resource is any countable or measurable kind of entity managed by the liquid's service.
-//   - Within a service, a rate is any countable or measurable series of events or transfers managed by the liquid's service.
+//   - Within a service, a resource is any countable or measurable kind of entity.
+//   - Within a service, a rate is any countable or measurable series of events or transfers.
 //   - Each service is grouped into an area, and each resource/rate within a service is grouped into a category.
 //     These groupings are purely informational, and can be used to filter reports or to organize UIs displaying data from the Limes API.
 //
@@ -40,10 +40,10 @@
 // Some resources report a quota value for each Keystone project.
 // If so, provisioning of new assets will be rejected with "quota exceeded" if and only if usage would exceed quota afterwards.
 //
-// Some resources report a capacity value that applies to the entire OpenStack deployment.
+// All resources report a capacity value that applies to the entire OpenStack deployment.
 // For example, the capacity for the compute resource "cores" would be the total amount of CPU cores available across all hypervisors.
 //
-// This capacity value, as it is reported by the liquid, is also called "raw capacity".
+// The capacity value that the service itself reports is also called "raw capacity".
 // Limes may be configured to apply an "overcommit factor" to obtain an "effective capacity".
 // For example, the compute resource "cores" is often overcommitted because most users do not put 100% load on their VMs all the time.
 // In this case, quota and usage values are in terms of effective capacity, even though the capacity value is in terms of raw capacity.
@@ -103,11 +103,11 @@
 // (TODO: the sentence above is not reviewed by StefanM yet)
 //
 // When producing a successful response, the status code shall be 200 (OK) unless noted otherwise.
-// When producing an error response (with a status code between 400 and 599), the liquid shall include a response body of "Content-Type: text/plain" to indicate the error.
+// When producing an error response (with a status code between 400 and 599), Limes will include a response body of "Content-Type: text/plain" to indicate the error.
 //
 // # Common query arguments
 //
-// TODO: fill when implemented
+// TODO: fill when implemented (probably just explain the generic concept of how option types work, and refer to package opts)
 //
 // [Limes]: https://github.com/sapcc/limes
 // [Keystone documentation]: https://docs.openstack.org/keystone/latest/admin/identity-concepts.html
