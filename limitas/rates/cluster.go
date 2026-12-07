@@ -18,7 +18,7 @@ type ClusterGetResponse struct {
 	// InfoReport is what GET /v2/rates/info would report.
 	// It is only returned when the respective query option with=info is set.
 	InfoReport    Option[InfoReport] `json:"info,omitzero"`
-	ClusterReport ClusterReport      `json:"cluster_report"`
+	ClusterReport ClusterReport      `json:"clusterReport"`
 }
 
 // ClusterReport groups services of the whole cluster into areas,
@@ -50,7 +50,7 @@ type ClusterCategoryReport struct {
 // It appears in [ClusterCategoryReport].
 type ClusterRateReport struct {
 	// TODO: note which AZs can surface here, depending on topology and various scenarios.
-	AvailabilityZones map[limitas.AvailabilityZone]ClusterAvailabilityZoneReport `json:"availability_zones"`
+	AvailabilityZones map[limitas.AvailabilityZone]ClusterAvailabilityZoneReport `json:"availabilityZones"`
 }
 
 // ClusterAvailabilityZoneReport contains data for one availability zone.

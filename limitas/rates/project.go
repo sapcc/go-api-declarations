@@ -47,7 +47,7 @@ type ProjectServiceReport struct {
 	// ScrapedAt is the most recent time at which usage data for this service within this
 	// project was successfully collected from the backend, or None if no usage data has been collected yet.
 	// It is only returned when the respective query option with=timing is set.
-	ScrapedAt  Option[limitas.RFC3339EncodedTime]             `json:"scraped_at,omitzero"`
+	ScrapedAt  Option[limitas.RFC3339EncodedTime]             `json:"scrapedAt,omitzero"`
 	Categories map[limitas.CategoryName]ProjectCategoryReport `json:"categories"`
 }
 
@@ -61,7 +61,7 @@ type ProjectCategoryReport struct {
 // It appears in [ProjectCategoryReport].
 type ProjectRateReport struct {
 	// TODO: note which AZs can surface here, depending on topology and various scenarios.
-	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZoneReport `json:"availability_zones"`
+	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZoneReport `json:"availabilityZones"`
 }
 
 // ProjectAvailabilityZoneReport contains data for one availability zone.
@@ -71,13 +71,13 @@ type ProjectAvailabilityZoneReport struct {
 	Usage Option[*big.Int] `json:"usage,omitzero"`
 	// ProjectLimit and ProjectWindow can be set by a project admin.
 	// If the rate does not have a local project rate limit, this will be None.
-	ProjectLimit  Option[uint64]         `json:"project_limit,omitzero"`
-	ProjectWindow Option[limitas.Window] `json:"project_window,omitzero"`
+	ProjectLimit  Option[uint64]         `json:"projectLimit,omitzero"`
+	ProjectWindow Option[limitas.Window] `json:"projectWindow,omitzero"`
 }
 
 // ProjectRatePatchRequest is the request payload format for PATCH /v2/rates/:service_name/:rate_name/projects/:project_uuid.
 type ProjectRatePatchRequest struct {
-	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZonePatchRequest `json:"availability_zones"`
+	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZonePatchRequest `json:"availabilityZones"`
 }
 
 // ProjectAvailabilityZonePatchRequest is a request to change rate limits for a specific rate and AZ.

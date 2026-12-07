@@ -158,5 +158,3 @@ type DomainUUID string
 //
 // This type is used to distinguish project UUIDs from other types of string values in structs and function signatures.
 type ProjectUUID = liquid.ProjectUUID
-
-// TODO: switch all json:"..." tags from snake_case to camelCase for consistency with LIQUID -> yes

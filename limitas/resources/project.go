@@ -47,7 +47,7 @@ type ProjectServiceReport struct {
 	// ScrapedAt is the most recent time at which usage data for this service within this
 	// project was successfully collected from the backend, or None if no usage data has been collected yet.
 	// It is only returned when the respective query option with=timing is set.
-	ScrapedAt  Option[limitas.RFC3339EncodedTime]             `json:"scraped_at,omitzero"`
+	ScrapedAt  Option[limitas.RFC3339EncodedTime]             `json:"scrapedAt,omitzero"`
 	Categories map[limitas.CategoryName]ProjectCategoryReport `json:"categories"`
 }
 
@@ -61,11 +61,11 @@ type ProjectCategoryReport struct {
 // It appears in [ProjectCategoryReport].
 type ProjectResourceReport struct {
 	// TODO: note which AZs can surface here, depending on topology and various scenarios.
-	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZoneReport `json:"availability_zones"`
+	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZoneReport `json:"availabilityZones"`
 	// MaxQuota and ForbidAutogrowth can be set by a project admin.
 	// They are only returned when the respective query option with=constraints is set.
-	MaxQuota         Option[uint64] `json:"max_quota,omitzero"`
-	ForbidAutogrowth Option[bool]   `json:"forbid_autogrowth,omitzero"`
+	MaxQuota         Option[uint64] `json:"maxQuota,omitzero"`
+	ForbidAutogrowth Option[bool]   `json:"forbidAutogrowth,omitzero"`
 }
 
 // ProjectAvailabilityZoneReport contains the data for an availability zone.
@@ -83,11 +83,11 @@ type ProjectAvailabilityZoneReport struct {
 	Committed map[CommitmentStatus]map[CommitmentDuration]uint64 `json:"committed,omitempty"`
 	// PhysicalUsage is usage of physical hardware resources which results from the Usage.
 	// It is only returned when the service reports it.
-	PhysicalUsage Option[uint64] `json:"physical_usage,omitzero"`
+	PhysicalUsage Option[uint64] `json:"physicalUsage,omitzero"`
 	// HistoricalUsage are the statistics on which the automatic quota distribution is based on.
 	// It is only returned when automatic quota distribution is configured for this resource.
 	// It is only returned when the respective query option with=historical_usage is set.
-	HistoricalUsage Option[ProjectHistoricalReport] `json:"historical_usage,omitzero"`
+	HistoricalUsage Option[ProjectHistoricalReport] `json:"historicalUsage,omitzero"`
 	// Subresources is formatted as json.RawMessage for convenience for reading from the database.
 	// The content will be a marshalled []liquid.Subresource.
 	// It is only returned when the respective query option with=subresources is set.
@@ -97,13 +97,13 @@ type ProjectAvailabilityZoneReport struct {
 // ProjectHistoricalReport contains historical summed data for an availability zone.
 // It appears in [ProjectAvailabilityZoneReport].
 type ProjectHistoricalReport struct {
-	MinUsage uint64         `json:"min_usage"`
-	MaxUsage uint64         `json:"max_usage"`
+	MinUsage uint64         `json:"minUsage"`
+	MaxUsage uint64         `json:"maxUsage"`
 	Duration limitas.Window `json:"duration"`
 }
 
 // ProjectResourcePatchRequest is the request payload format for PATCH /v2/resources/:service_name/:resource_name/projects/:project_uuid.
 type ProjectResourcePatchRequest struct {
-	MaxQuota         Option[limitas.Uint64OrNegativeOne] `json:"max_quota,omitzero"`         // None means no change, -1 means infinite (remove the MaxQuota)
-	ForbidAutogrowth Option[bool]                        `json:"forbid_autogrowth,omitzero"` // None means no change
+	MaxQuota         Option[limitas.Uint64OrNegativeOne] `json:"maxQuota,omitzero"`         // None means no change, -1 means infinite (remove the MaxQuota)
+	ForbidAutogrowth Option[bool]                        `json:"forbidAutogrowth,omitzero"` // None means no change
 }

@@ -51,7 +51,7 @@ type DomainCategoryReport struct {
 // It appears in [DomainCategoryReport].
 type DomainRateReport struct {
 	// TODO: note which AZs can surface here, depending on topology and various scenarios.
-	AvailabilityZones map[limitas.AvailabilityZone]DomainAvailabilityZoneReport `json:"availability_zones"`
+	AvailabilityZones map[limitas.AvailabilityZone]DomainAvailabilityZoneReport `json:"availabilityZones"`
 }
 
 // DomainAvailabilityZoneReport contains data for one availability zone.

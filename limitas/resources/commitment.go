@@ -21,38 +21,38 @@ type Commitment struct {
 	Amount   uint64             `json:"amount"`
 	Duration CommitmentDuration `json:"duration"`
 
-	ProjectUUID      limitas.ProjectUUID      `json:"project_id,omitempty"`
+	ProjectUUID      limitas.ProjectUUID      `json:"projectUUID,omitempty"`
 	ServiceName      limitas.ServiceName      `json:"service"`
 	ResourceName     limitas.ResourceName     `json:"resource"`
-	AvailabilityZone limitas.AvailabilityZone `json:"availability_zone"`
+	AvailabilityZone limitas.AvailabilityZone `json:"availabilityZone"`
 
 	Status CommitmentStatus `json:"status"`
 	// TransferStatus, TransferToken and TransferStartedAt are only shown while the commitment is marked for transfer.
-	TransferStatus    CommitmentTransferStatus           `json:"transfer_status,omitempty"`
-	TransferToken     Option[string]                     `json:"transfer_token,omitzero"`
-	TransferStartedAt Option[limitas.RFC3339EncodedTime] `json:"transfer_started_at,omitzero"`
+	TransferStatus    CommitmentTransferStatus           `json:"transferStatus,omitempty"`
+	TransferToken     Option[string]                     `json:"transferToken,omitzero"`
+	TransferStartedAt Option[limitas.RFC3339EncodedTime] `json:"transferStartedAt,omitzero"`
 
-	CreatedAt limitas.RFC3339EncodedTime `json:"created_at"`
+	CreatedAt limitas.RFC3339EncodedTime `json:"createdAt"`
 	// CreatorUUID and CreatorName identify the user who created this commitment.
 	// CreatorName is in the format `fmt.Sprintf("%s@%s", userName, userDomainName)`and intended for informational displays only.
-	CreatorUUID string `json:"creator_uuid,omitempty"`
-	CreatorName string `json:"creator_name,omitempty"`
+	CreatorUUID string `json:"creatorUUID,omitempty"`
+	CreatorName string `json:"creatorName,omitempty"`
 	// CanBeDeleted will be true if the commitment can be deleted by the same user who saw this object in response to a GET query.
-	CanBeDeleted bool `json:"can_be_deleted,omitempty"`
+	CanBeDeleted bool `json:"canBeDeleted,omitempty"`
 	// ConfirmBy is unset if and only if the commitment was created in status "confirmed".
-	ConfirmBy Option[limitas.RFC3339EncodedTime] `json:"confirm_by,omitzero"`
+	ConfirmBy Option[limitas.RFC3339EncodedTime] `json:"confirmBy,omitzero"`
 	// ConfirmedAt is only filled after the commitment was confirmed.
-	ConfirmedAt Option[limitas.RFC3339EncodedTime] `json:"confirmed_at,omitzero"`
-	ExpiresAt   limitas.RFC3339EncodedTime         `json:"expires_at"`
+	ConfirmedAt Option[limitas.RFC3339EncodedTime] `json:"confirmedAt,omitzero"`
+	ExpiresAt   limitas.RFC3339EncodedTime         `json:"expiresAt"`
 	// UpdatedAt is updated at least every time any field of this type changes.
-	UpdatedAt limitas.RFC3339EncodedTime `json:"updated_at"`
+	UpdatedAt limitas.RFC3339EncodedTime `json:"updatedAt"`
 
 	// NotifyOnConfirm can only be set if ConfirmBy is filled.
 	// If true, a mail notification will be set to the project owners when the commitment is confirmed.
-	NotifyOnConfirm bool `json:"notify_on_confirm,omitempty"`
+	NotifyOnConfirm bool `json:"notifyOnConfirm,omitempty"`
 	// WasRenewed indicates whether this commitment has been renewed.
 	// This means that a new commitment was created that will be confirmed when this commitment is set to expire.
-	WasRenewed bool `json:"was_renewed,omitempty"`
+	WasRenewed bool `json:"wasRenewed,omitempty"`
 }
 
 // CommitmentRequest is the request payload format for POST /v2/resources/commitments/new.
@@ -63,15 +63,15 @@ type CommitmentRequest struct {
 	// DryRun can be set to true to avoid any side effects: No data will be saved in the system.
 	// The response from a dry run will be identical to if a commitment had actually been created,
 	// except that the UUID will be set to a dummy value.
-	DryRun bool   `json:"dry_run,omitempty"`
+	DryRun bool   `json:"dryRun,omitempty"`
 	Amount uint64 `json:"amount"`
 	// Duration must be one of the values that appear in the resource's [ResourceInfoReport].
 	Duration CommitmentDuration `json:"duration"`
 
-	ProjectUUID      limitas.ProjectUUID      `json:"project_id"`
+	ProjectUUID      limitas.ProjectUUID      `json:"projectUUID"`
 	ServiceName      limitas.ServiceName      `json:"service"`
 	ResourceName     limitas.ResourceName     `json:"resource"`
-	AvailabilityZone limitas.AvailabilityZone `json:"availability_zone"`
+	AvailabilityZone limitas.AvailabilityZone `json:"availabilityZone"`
 
 	// Status must be one of:
 	//   - [CommitmentStatusPlanned]
@@ -80,15 +80,15 @@ type CommitmentRequest struct {
 	Status CommitmentStatus `json:"status"`
 	// ConfirmBy must be set for statuses "planned" and "guaranteed", and may not be set otherwise.
 	// Commitments created in status "pending" will have a ConfirmBy value equal to the current time.
-	ConfirmBy Option[limitas.RFC3339EncodedTime] `json:"confirm_by,omitzero"`
+	ConfirmBy Option[limitas.RFC3339EncodedTime] `json:"confirmBy,omitzero"`
 	// NotifyOnConfirm may not be set for commitments that are created in status "confirmed".
-	NotifyOnConfirm bool `json:"notify_on_confirm,omitempty"`
+	NotifyOnConfirm bool `json:"notifyOnConfirm,omitempty"`
 }
 
 // CommitmentPatchRequest is the request payload format for PATCH /v2/commitments/:uuid.
 // The current implementation will reject requests where more than one field is set at once.
 type CommitmentPatchRequest struct {
-	TransferStatus Option[CommitmentTransferStatus] `json:"transfer_status,omitzero"`
+	TransferStatus Option[CommitmentTransferStatus] `json:"transferStatus,omitzero"`
 	Duration       Option[CommitmentDuration]       `json:"duration,omitzero"` // may only be used to increase duration, not decrease it
 }
 
@@ -99,26 +99,26 @@ type CommitmentSplitRequest struct {
 
 // CommitmentMergeRequest is the request payload format for POST /v2/commitments/merge.
 type CommitmentMergeRequest struct {
-	CommitmentUUIDs []CommitmentUUID `json:"commitment_uuids"` // all must be in the same project AZ resource
+	CommitmentUUIDs []CommitmentUUID `json:"commitmentUUIDs"` // all must be in the same project AZ resource
 }
 
 // CommitmentRenewRequest is the request payload format for POST /v2/commitments/:uuid/renew.
 type CommitmentRenewRequest struct {
 	Duration        CommitmentDuration `json:"duration"`
-	NotifyOnConfirm bool               `json:"notify_on_confirm,omitempty"`
+	NotifyOnConfirm bool               `json:"notifyOnConfirm,omitempty"`
 }
 
 // CommitmentReceiveRequest is the request payload format for POST /v2/commitments/:uuid/receive.
 type CommitmentReceiveRequest struct {
-	TargetProjectUUID limitas.ProjectUUID `json:"target_project_id"`        // token scope must cover this project
-	TransferToken     string              `json:"transfer_token,omitempty"` // may be empty if token scope covers source project
-	Amount            Option[uint64]      `json:"amount,omitzero"`          // if set, split the commitment and only transfer this portion
+	TargetProjectUUID limitas.ProjectUUID `json:"targetProjectUUID"`       // token scope must cover this project
+	TransferToken     string              `json:"transferToken,omitempty"` // may be empty if token scope covers source project
+	Amount            Option[uint64]      `json:"amount,omitzero"`         // if set, split the commitment and only transfer this portion
 }
 
 // CommitmentConvertRequest is the request payload format for POST /v2/commitments/:uuid/convert.
 type CommitmentConvertRequest struct {
-	TargetServiceName  limitas.ServiceName  `json:"target_service"`
-	TargetResourceName limitas.ResourceName `json:"target_resource"`
+	TargetServiceName  limitas.ServiceName  `json:"targetService"`
+	TargetResourceName limitas.ResourceName `json:"targetResource"`
 }
 
 // CommitmentConfiguration describes how commitments are configured for a given resource.
@@ -128,5 +128,5 @@ type CommitmentConfiguration struct {
 	// Allowed durations for commitments on this resource.
 	Durations []CommitmentDuration `json:"durations"`
 	// If shown, commitments must be created with `confirm_by` at or after this timestamp.
-	MinConfirmBy Option[limitas.RFC3339EncodedTime] `json:"min_confirm_by,omitzero"`
+	MinConfirmBy Option[limitas.RFC3339EncodedTime] `json:"minConfirmBy,omitzero"`
 }

@@ -17,7 +17,7 @@ type ProjectMetadata struct {
 	Name string      `json:"name"`
 	// The ParentUUID is the ID of the domain in case the project is not a subproject,
 	// else it is the UUID of another project. This hierarchy can have multiple levels.
-	ParentUUID string `json:"parent_uuid"`
+	ParentUUID string `json:"parentUUID"`
 
 	Domain DomainMetadata `json:"domain"`
 }

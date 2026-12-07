@@ -13,7 +13,7 @@ import (
 // It contains all metadata information about the cluster's services and rates.
 type InfoReport struct {
 	// All AZs known to Limes (excluding pseudo-AZs like "any").
-	AllAZs []limitas.AvailabilityZone `json:"all_azs"`
+	AllAZs []limitas.AvailabilityZone `json:"allAZs"`
 	// The Area is a grouping of multiple services which serve similar purposes.
 	// E.g. compute, storage, network, etc.
 	Areas map[limitas.AreaName]AreaInfoReport `json:"areas"`
@@ -22,7 +22,7 @@ type InfoReport struct {
 // AreaInfoReport groups services into areas, which are defined in the config.
 // It appears in [InfoReport].
 type AreaInfoReport struct {
-	DisplayName string                                    `json:"display_name"`
+	DisplayName string                                    `json:"displayName"`
 	Services    map[limitas.ServiceName]ServiceInfoReport `json:"services"`
 }
 
@@ -30,7 +30,7 @@ type AreaInfoReport struct {
 // It appears in [AreaInfoReport].
 type ServiceInfoReport struct {
 	Version     int64                                       `json:"version"`
-	DisplayName string                                      `json:"display_name"`
+	DisplayName string                                      `json:"displayName"`
 	Categories  map[limitas.CategoryName]CategoryInfoReport `json:"categories"`
 }
 
@@ -42,17 +42,17 @@ type ServiceInfoReport struct {
 // This structure currently only exists for symmetry with [resourcesv2.InfoReport],
 // and for being able to add full support for categories later if required.
 type CategoryInfoReport struct {
-	DisplayName string                              `json:"display_name"`
+	DisplayName string                              `json:"displayName"`
 	Rates       map[limitas.RateName]RateInfoReport `json:"rates"`
 }
 
 // RateInfoReport contains details about a rate.
 // It appears in [CategoryInfoReport].
 type RateInfoReport struct {
-	DisplayName          string                 `json:"display_name"`
+	DisplayName          string                 `json:"displayName"`
 	Unit                 limitas.Unit           `json:"unit,omitzero"`
 	Topology             limitas.Topology       `json:"topology"`
-	HasUsage             bool                   `json:"has_usage"`
-	ProjectDefaultLimit  uint64                 `json:"project_default_limit,omitempty"`
-	ProjectDefaultWindow Option[limitas.Window] `json:"project_default_window,omitzero"`
+	HasUsage             bool                   `json:"hasUsage"`
+	ProjectDefaultLimit  uint64                 `json:"projectDefaultLimit,omitempty"`
+	ProjectDefaultWindow Option[limitas.Window] `json:"projectDefaultWindow,omitzero"`
 }

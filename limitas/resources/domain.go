@@ -49,7 +49,7 @@ type DomainCategoryReport struct {
 // It appears in [DomainCategoryReport].
 type DomainResourceReport struct {
 	// TODO: note which AZs can surface here, depending on topology and various scenarios.
-	AvailabilityZones map[limitas.AvailabilityZone]DomainAvailabilityZoneReport `json:"availability_zones"`
+	AvailabilityZones map[limitas.AvailabilityZone]DomainAvailabilityZoneReport `json:"availabilityZones"`
 }
 
 // DomainAvailabilityZoneReport contains the data for an availability zone.
@@ -66,12 +66,12 @@ type DomainAvailabilityZoneReport struct {
 	// If computed as sum of CommittedConfirmed - sum of Usage, the result is semantically wrong (commitments cannot cover other projects).
 	// It is only returned when the resource supports commitments.
 	// It is only returned when the respective query option with=commitment_stats is set.
-	CommittedConfirmedUnutilized Option[uint64] `json:"committed_confirmed_unutilized,omitzero"`
+	CommittedConfirmedUnutilized Option[uint64] `json:"committedConfirmedUnutilized,omitzero"`
 	// UsageUncommitted can also be derived as sum of Usage - (Committed.Values().Sum() - CommittedConfirmedUnutilized).
 	// so this is only reported for convenience purposes.
 	// It is only returned when the resource supports commitments.
 	// It is only returned when the respective query option with=commitment_stats is set.
-	UsageUncommitted Option[uint64] `json:"usage_uncommitted,omitzero"`
+	UsageUncommitted Option[uint64] `json:"usageUncommitted,omitzero"`
 	// PhysicalUsage is collected per project and then summed, same as Usage.
-	PhysicalUsage Option[uint64] `json:"physical_usage,omitzero"`
+	PhysicalUsage Option[uint64] `json:"physicalUsage,omitzero"`
 }
