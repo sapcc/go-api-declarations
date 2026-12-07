@@ -3,15 +3,15 @@
 
 package limitas
 
-// DomainMetadata contains the metadata for a domain.
-// It appears in types [resourcesv2.DomainReport] and [ratesv2.DomainReport].
+// DomainMetadata describes a Keystone domain that Limes is reporting on.
+// It appears in the DomainReport types of the subpackages, as well as in [ProjectMetadata].
 type DomainMetadata struct {
 	UUID DomainUUID `json:"uuid"`
 	Name string     `json:"name"`
 }
 
-// ProjectMetadata contains the metadata for a project.
-// It appears in types [resourcesv2.ProjectReport] and [ratesv2.ProjectReport].
+// ProjectMetadata describes a Keystone project that Limes is reporting on.
+// It appears in the ProjectReport types of the subpackages.
 type ProjectMetadata struct {
 	UUID ProjectUUID `json:"uuid"`
 	Name string      `json:"name"`

@@ -59,8 +59,9 @@ type ProjectCategoryReport struct {
 
 // ProjectResourceReport contains data for one resource.
 // It appears in [ProjectCategoryReport].
+//
+// The set of keys in the AvailabilityZones field depends on the resource's topology, as described in the documentation for type [Topology].
 type ProjectResourceReport struct {
-	// TODO: note which AZs can surface here, depending on topology and various scenarios.
 	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZoneReport `json:"availabilityZones"`
 	// MaxQuota and ForbidAutogrowth can be set by a project admin.
 	// They are only returned when the respective query option with=constraints is set.

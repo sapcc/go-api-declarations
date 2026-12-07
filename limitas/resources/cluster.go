@@ -52,8 +52,9 @@ type ClusterCategoryReport struct {
 
 // ClusterResourceReport contains data for one resource.
 // It appears in [ClusterCategoryReport].
+//
+// The set of keys in the AvailabilityZones field depends on the resource's topology, as described in the documentation for type [Topology].
 type ClusterResourceReport struct {
-	// TODO: note which AZs can surface here, depending on topology and various scenarios.
 	AvailabilityZones map[limitas.AvailabilityZone]ClusterAvailabilityZoneReport `json:"availabilityZones"`
 }
 

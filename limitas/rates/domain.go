@@ -49,8 +49,9 @@ type DomainCategoryReport struct {
 
 // DomainRateReport contains data for one rate.
 // It appears in [DomainCategoryReport].
+//
+// The set of keys in the AvailabilityZones field depends on the rate's topology, as described in the documentation for type [Topology].
 type DomainRateReport struct {
-	// TODO: note which AZs can surface here, depending on topology and various scenarios.
 	AvailabilityZones map[limitas.AvailabilityZone]DomainAvailabilityZoneReport `json:"availabilityZones"`
 }
 

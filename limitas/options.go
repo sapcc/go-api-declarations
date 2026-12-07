@@ -5,15 +5,15 @@ package limitas
 
 import . "go.xyrillian.de/gg/option"
 
-// GenericReportOptions contains query parameter options shared between resources and rates reports.
+// GenericReportOptions contains query parameter options that are shared between resources and rates reports.
 // It appears in the ReportOptions types of the subpackages.
 type GenericReportOptions struct {
-	// AreaName is a grouping, used to filter for multiple services
+	// If set, report only on this area and all services within it.
 	AreaName Option[AreaName] `q:"area"`
-	// ServiceName filters services by name
+	// If set, report only on this service and everything within it.
 	ServiceName Option[ServiceName] `q:"service"`
-	// CategoryName is a grouping, used to filter for multiple resources or rates
+	// If set, report only on this category and all resources/rates within it.
 	CategoryName Option[CategoryName] `q:"category"`
-	// enrich response with InfoReport
+	// If set, populate the InfoReport field in the response.
 	WithInfo bool `q:"with,value:info"`
 }

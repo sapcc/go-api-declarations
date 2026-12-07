@@ -59,8 +59,9 @@ type ProjectCategoryReport struct {
 
 // ProjectRateReport contains data for one rate.
 // It appears in [ProjectCategoryReport].
+//
+// The set of keys in the AvailabilityZones field depends on the rate's topology, as described in the documentation for type [Topology].
 type ProjectRateReport struct {
-	// TODO: note which AZs can surface here, depending on topology and various scenarios.
 	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZoneReport `json:"availabilityZones"`
 }
 

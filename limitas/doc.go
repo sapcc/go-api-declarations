@@ -8,19 +8,20 @@
 //
 // Limes follows the Keystone model of projects grouped into domains.
 // Please refer to the [Keystone documentation] for details.
-// As an exception, Limes does not use the project hierarchy established by Keystone, specifically:
+// As an exception, Limes does not make use of the project hierarchy established by Keystone, specifically:
 //
 //   - Usage and commitments in a subproject have no bearing on the parent project.
-//   - Quota assigned to a parent project is not usable within subprojects.
+//   - Quotas and rate limits assigned to a parent project are not usable within subprojects.
 //
 // Entities tracked by Limes are structured into areas, then services, then categories, then resources and rates as follows:
 //
-//   - A service is any backend service that can track resources or rates.
+//   - A service is any backend service that can track resources and/or rates.
 //     Examples include Nova (the OpenStack compute service) or Cinder (the OpenStack block storage service).
 //   - Within a service, a resource is any countable or measurable kind of entity.
 //   - Within a service, a rate is any countable or measurable series of events or transfers.
 //   - Each service is grouped into an area, and each resource/rate within a service is grouped into a category.
 //     These groupings are purely informational, and can be used to filter reports or to organize UIs displaying data from the Limes API.
+//     Reports use all four levels of hierarchy, but requests identify a resource or rate only using its own name and that of its service.
 //
 // Area and service names are unique across all services; but the names of categories, resources and rates are only unique within their respective service.
 // Thus, resources and rates are usually named in conjunction with their respective service name.
@@ -35,22 +36,22 @@
 //
 // All resources report a usage value for each Keystone project.
 // This describes how much of the resource is used by objects created within the project.
-// For example, the usage for the compute resource "cores" is the sum of all vCPUs allocated to each VM in that project.
+// For example, the usage for the resource "nova/cores" is the sum of all vCPUs allocated to each VM in that project.
 //
 // Some resources report a quota value for each Keystone project.
 // If so, provisioning of new assets will be rejected with "quota exceeded" if and only if usage would exceed quota afterwards.
 //
 // All resources report a capacity value that applies to the entire OpenStack deployment.
-// For example, the capacity for the compute resource "cores" would be the total amount of CPU cores available across all hypervisors.
+// For example, the capacity for the resource "nova/cores" would be the total amount of CPU cores available across all Nova hypervisors.
 //
 // The capacity value that the service itself reports is also called "raw capacity".
-// Limes may be configured to apply an "overcommit factor" to obtain an "effective capacity".
-// For example, the compute resource "cores" is often overcommitted because most users do not put 100% load on their VMs all the time.
-// In this case, quota and usage values are in terms of effective capacity, even though the capacity value is in terms of raw capacity.
+// Limes may be configured to apply an "overcommit factor" to obtain the final capacity value, which may be called "effective capacity" if the distinction is necessary.
+// For example, the resource "nova/cores" is often overcommitted because most users do not put 100% load on their VMs all the time.
+// In this case, quota values are computed and usage values are reported relative to the effective capacity.
 //
 // Capacity and usage may be AZ-aware, in which case one value will be reported per availability zone (AZ).
 // Quota is only optionally modelled as AZ-aware since most OpenStack services do not support AZ-aware quota at this time.
-// Whether or not a resource is AZ-aware is indicated in its "topology" setting.
+// Whether or not a resource is AZ-aware is indicated in its [Topology] setting.
 //
 // # Resource commitments
 //
@@ -70,26 +71,21 @@
 // Rates describe countable events like in this example, or measurable transfers like "bytes received" or "bytes transferred" on network links.
 //
 // Some rates report a usage value for each Keystone project.
-// Usage for each project must increase monotonically over time.
+// Usage for each project will increase monotonically over time.
 //
-// Some rates have a rate limit value for each Keystone project.
+// Some rates have a project-scoped rate limit value for each Keystone project.
 // Rate limits consist of an amount and a window of time, such that, once that many operations have been observed within that window of time, further operations will be rejected with "rate limit exceeded" until the window elapses.
 // Separately from project-scoped rate limits, rates may also have a global limit that applies across all domains and projects.
 //
 // Rate limits and usage may be AZ-aware, in which case one value will be reported per availability zone (AZ).
-// Whether or not a rate is AZ-aware is indicated in its "topology" setting.
+// Whether or not a rate is AZ-aware is indicated in its [Topology] setting.
 //
 // # API structure
 //
-// The Limes v2 API is a REST-like HTTP API akin to those of the various OpenStack services.
+// The Limes v2 API is a REST-like HTTP API akin to those of most other OpenStack services.
 // Like with any other OpenStack API, the client authenticates to Limes by providing its [Keystone token] in the HTTP header "X-Auth-Token".
 // Requests without a valid token will be rejected with status 401 (Unauthorized).
 // Requests with a valid token that confers insufficient access will be rejected with status 403 (Forbidden).
-//
-// Some endpoints will provide different information based on the scope of the token, as documented in the section for the respective endpoint.
-// In this context, a "cloud-admin token" refers to whatever scope the administrator of the respective OpenStack has designated as cloud-admin scope.
-// This may either mean a system-scoped token, or a token scoped to a certain well-known cloud-admin project.
-// (TODO: the above paragraph is not reviewed by StefanM yet)
 //
 // The actual endpoints of the API are split between those governing resources and those governing rates, and are documented in [subpackage resources] and [subpackage rates], respectively.
 // Therein, each individual endpoint is documented in a section of the package docstring whose title starts with "Endpoint:".
@@ -97,26 +93,35 @@
 //
 // The documentation for an endpoint may refer to a request body being expected or a response body being generated on success.
 // In all such cases, the request or response body will be encoded as "Content-Type: application/json".
-// The structure of the payload must conform to how the referenced Go type would be serialized by the Go standard library's "encoding/json" package.
-// All request body fields that are not tagged with omitempty or omitzero must be present in the JSON object;
-// omitting a required field will result in a 400 (Bad Request) error.
-// (TODO: the sentence above is not reviewed by StefanM yet)
+// The structure of the payload must conform to how the referenced Go type would be serialized by the Go standard library's "encoding/json" package. (TODO: specify encoding/json/v2 instead?)
+// Specifically, omitting a field in a request type will use the [zero value] for that field, which will result in status 400 (Bad Request) for all fields not marked as omitempty or omitzero.
+//
+// The documentation for an endpoint may refer to a Go type that encodes acceptable query options.
+// In all such cases, Limes will parse the query part of the request URL into that type using [opts.ParseQueryString], following the rules documented there.
+// When initiating a request, clients may generate suitable query strings using [opts.BuildQueryString].
+//
+// Some endpoints will behave differently based on the scope of the token, as documented in the section for the respective endpoint.
+// In this context, a "cloud-admin token" refers to whatever scope the administrator of the respective OpenStack has designated as cloud-admin scope.
+// This may either mean a system-scoped token, a token scoped to a certain well-known cloud-admin project or any token bearing certain restricted roles.
 //
 // When producing a successful response, the status code shall be 200 (OK) unless noted otherwise.
 // When producing an error response (with a status code between 400 and 599), Limes will include a response body of "Content-Type: text/plain" to indicate the error.
-//
-// # Common query arguments
-//
-// TODO: fill when implemented (probably just explain the generic concept of how option types work, and refer to package opts)
 //
 // [Limes]: https://github.com/sapcc/limes
 // [Keystone documentation]: https://docs.openstack.org/keystone/latest/admin/identity-concepts.html
 // [Keystone token]: https://docs.openstack.org/api-ref/identity/v3/index.html#password-authentication-with-scoped-authorization
 // [subpackage resources]: https://pkg.go.dev/github.com/sapcc/go-api-declarations/limitas/resources
 // [subpackage rates]: https://pkg.go.dev/github.com/sapcc/go-api-declarations/limitas/rates
+// [zero value]: https://go.dev/ref/spec#The_zero_value
 package limitas
 
-import "github.com/sapcc/go-api-declarations/liquid"
+import (
+	"github.com/sapcc/go-api-declarations/liquid"
+	"github.com/sapcc/go-api-declarations/opts"
+)
+
+// force import to make docstring links work
+var _ = opts.BuildQueryString
 
 // AreaName identifies an area, that is: a set of services.
 // This grouping is purely informational, cf. the package-level documentation for details.

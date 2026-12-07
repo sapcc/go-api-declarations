@@ -12,7 +12,14 @@ import (
 	. "go.xyrillian.de/gg/option"
 )
 
-// RFC3339EncodedTime is a time.Time that marshals into JSON as RFC3339 timestamp.
+// RFC3339EncodedTime is a [time.Time] that marshals into JSON as RFC3339 timestamp.
+//
+// Expect a backwards-incompatible change here in the future:
+// Once [typed struct tags] have been added to the language and encoding/json has been [extended to support them],
+// fields of this type will be retyped to [time.Time] plus the appropriate struct tags.
+//
+// [typed struct tags]: https://github.com/golang/go/issues/74472
+// [extended to support them]: https://github.com/golang/go/issues/81013
 type RFC3339EncodedTime struct {
 	time.Time
 }
@@ -33,19 +40,32 @@ func (t *RFC3339EncodedTime) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	return err
 }
 
-// IntoRFC3339EncodedTime converts a time.Time to an RFC3339EncodedTime.
+// IntoRFC3339EncodedTime converts from [time.Time] to [RFC3339EncodedTime].
 func IntoRFC3339EncodedTime(t time.Time) RFC3339EncodedTime {
 	return RFC3339EncodedTime{Time: t}
 }
 
-// FromRFC3339EncodedTime converts an RFC3339EncodedTime to a time.Time.
+// FromRFC3339EncodedTime converts from [RFC3339EncodedTime] to [time.Time].
 func FromRFC3339EncodedTime(t RFC3339EncodedTime) time.Time {
 	return t.Time
 }
 
-// Uint64OrNegativeOne has all values of a uint64 and -1.
-// All values < -1 will fail parsing.
+// Uint64OrNegativeOne is like uint64, but allows -1 as a sentinel value to indicate an infinite value.
+// Within the Limitas API, this type is used when setting properties, and always appears wrapped into an additional [Option], such that:
+//
+//   - An unsigned integer N, unmarshaling into Some(Some(N), means "set the value to N".
+//   - The integer value -1, unmarshaling into Some(None()), means "set the value to infinity".
+//   - The null value (or omission of the field), unmarshaling into None(), means "leave the value unchanged".
+//
+// When reading back the value of the property later, Option[uint64] is used instead, with null/None meaning "infinity".
+//
+// All integer values < -1 will fail parsing.
+//
+// [Option]: https://pkg.go.dev/go.xyrillian.de/gg/option#Option
 type Uint64OrNegativeOne Option[uint64]
+
+// TODO: spelling out the semantics in the docstring shows that this type is somewhat ugly, esp. the semantic difference for null/None between reading and writing
+// TODO: this type is a newtype, but RFC3339EncodedTime is a struct type with embedded field; decide on one or the other for both
 
 // UnmarshalJSONFrom implements the [json.UnmarshalerFrom] interface.
 func (t *Uint64OrNegativeOne) UnmarshalJSONFrom(dec *jsontext.Decoder) error {

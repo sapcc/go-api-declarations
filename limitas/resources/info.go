@@ -13,7 +13,7 @@ import (
 // It contains all metadata information about the cluster's services and resources.
 type InfoReport struct {
 	// All AZs known to Limes (excluding pseudo-AZs like "any").
-	AllAZs []limitas.AvailabilityZone `json:"allAZs"`
+	AllAZs []limitas.AvailabilityZone `json:"allAZs"` // TODO: rename this to "allAvailabilityZones" for compatibility with "availabilityZones" in resource/rate-level reports? or alternatively, rename those to "azs"? (ugh)
 	// The Area is a grouping of multiple services which serve similar purposes.
 	// E.g. compute, storage, network, etc.
 	Areas map[limitas.AreaName]AreaInfoReport `json:"areas"`
