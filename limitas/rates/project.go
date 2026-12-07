@@ -58,6 +58,13 @@ type ProjectCategoryReport struct {
 // ProjectRateReport contains data for one rate.
 // It appears in [ProjectCategoryReport].
 type ProjectRateReport struct {
+	// TODO: note which AZs can surface here, depending on topology and various scenarios.
+	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZoneReport `json:"availability_zones"`
+}
+
+// ProjectAvailabilityZoneReport contains data for one availability zone.
+// It appears in [ProjectRateReport].
+type ProjectAvailabilityZoneReport struct {
 	// UsageAsBigint is a big.Int that has to be serialized as string.
 	// If the rate does not report usage and has no ProjectLimit, the rate is omitted from the ProjectCategoryReport.Rates map.
 	// If the rate does not report usage and has a ProjectLimit, this will be None.
@@ -70,6 +77,12 @@ type ProjectRateReport struct {
 
 // ProjectRatePatchRequest is the request payload format for PATCH /v2/rates/:service_type/:rate_name/projects/:project_uuid.
 type ProjectRatePatchRequest struct {
+	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZonePatchRequest `json:"availability_zones"`
+}
+
+// ProjectAvailabilityZonePatchRequest is a request to change rate limits for a specific rate and AZ.
+// It appears in [ProjectRatePatchRequest].
+type ProjectAvailabilityZonePatchRequest struct {
 	Limit  Option[limitas.Uint64OrNegativeOne] `json:"limit"`           // -1 means infinite (remove the Limit)
 	Window Option[limitas.Window]              `json:"window,omitzero"` // has to be Some() when Limit.IsSome() and value != -1
 }
