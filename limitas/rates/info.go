@@ -16,7 +16,7 @@ type InfoReport struct {
 	AllAZs []limitas.AvailabilityZone `json:"all_azs"`
 	// The Area is a grouping of multiple services which serve similar purposes.
 	// E.g. compute, storage, network, etc.
-	Areas map[limitas.AreaName]AreaInfoReport `json:"service_areas"`
+	Areas map[limitas.AreaName]AreaInfoReport `json:"areas"`
 }
 
 // AreaInfoReport groups services into areas, which are defined in the config.

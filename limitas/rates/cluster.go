@@ -25,7 +25,7 @@ type ClusterGetResponse struct {
 // which are defined in the config.
 // It appears in [ClusterGetResponse].
 type ClusterReport struct {
-	Areas map[limitas.AreaName]ClusterAreaReport `json:"service_areas"`
+	Areas map[limitas.AreaName]ClusterAreaReport `json:"areas"`
 }
 
 // ClusterAreaReport contains data for one area.

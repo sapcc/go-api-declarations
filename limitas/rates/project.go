@@ -32,7 +32,7 @@ type ProjectsByDomainReport struct {
 // It appears in [ProjectGetResponse].
 type ProjectReport struct {
 	limitas.ProjectMetadata
-	Areas map[limitas.AreaName]ProjectAreaReport `json:"service_areas"`
+	Areas map[limitas.AreaName]ProjectAreaReport `json:"areas"`
 }
 
 // ProjectAreaReport contains data for one area.

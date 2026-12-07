@@ -26,7 +26,7 @@ type DomainGetResponse struct {
 // It appears in [DomainGetResponse].
 type DomainReport struct {
 	limitas.DomainMetadata
-	Areas map[limitas.AreaName]DomainAreaReport `json:"service_areas"`
+	Areas map[limitas.AreaName]DomainAreaReport `json:"areas"`
 }
 
 // DomainAreaReport contains data for one area.

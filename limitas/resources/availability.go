@@ -9,7 +9,7 @@ import (
 
 // AvailabilityReport is the response type for GET /v2/resources/availability.
 type AvailabilityReport struct {
-	Areas map[limitas.AreaName]AreaAvailabilityReport `json:"service_areas"`
+	Areas map[limitas.AreaName]AreaAvailabilityReport `json:"areas"`
 }
 
 // AreaAvailabilityReport groups services into areas, which are defined in the Limes config.
