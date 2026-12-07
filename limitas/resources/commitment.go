@@ -22,8 +22,8 @@ type Commitment struct {
 	Duration CommitmentDuration `json:"duration"`
 
 	ProjectUUID      limitas.ProjectUUID      `json:"project_id,omitempty"`
-	ServiceType      limitas.ServiceType      `json:"service_type"`
-	ResourceName     limitas.ResourceName     `json:"resource_name"`
+	ServiceType      limitas.ServiceType      `json:"service"`
+	ResourceName     limitas.ResourceName     `json:"resource"`
 	AvailabilityZone limitas.AvailabilityZone `json:"availability_zone"`
 
 	Status CommitmentStatus `json:"status"`
@@ -69,8 +69,8 @@ type CommitmentRequest struct {
 	Duration CommitmentDuration `json:"duration"`
 
 	ProjectUUID      limitas.ProjectUUID      `json:"project_id"`
-	ServiceType      limitas.ServiceType      `json:"service_type"`
-	ResourceName     limitas.ResourceName     `json:"resource_name"`
+	ServiceType      limitas.ServiceType      `json:"service"`
+	ResourceName     limitas.ResourceName     `json:"resource"`
 	AvailabilityZone limitas.AvailabilityZone `json:"availability_zone"`
 
 	// Status must be one of:
@@ -117,8 +117,8 @@ type CommitmentReceiveRequest struct {
 
 // CommitmentConvertRequest is the request payload format for POST /v2/commitments/:uuid/convert.
 type CommitmentConvertRequest struct {
-	TargetServiceType  limitas.ServiceType  `json:"target_service_type"`
-	TargetResourceName limitas.ResourceName `json:"target_resource_name"`
+	TargetServiceType  limitas.ServiceType  `json:"target_service"`
+	TargetResourceName limitas.ResourceName `json:"target_resource"`
 }
 
 // CommitmentConfiguration describes how commitments are configured for a given resource.
