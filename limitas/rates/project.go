@@ -38,7 +38,7 @@ type ProjectReport struct {
 // ProjectAreaReport contains data for one area.
 // It appears in [ProjectReport].
 type ProjectAreaReport struct {
-	Services map[limitas.ServiceType]ProjectServiceReport `json:"services"`
+	Services map[limitas.ServiceName]ProjectServiceReport `json:"services"`
 }
 
 // ProjectServiceReport contains data for one service.
@@ -75,7 +75,7 @@ type ProjectAvailabilityZoneReport struct {
 	ProjectWindow Option[limitas.Window] `json:"project_window,omitzero"`
 }
 
-// ProjectRatePatchRequest is the request payload format for PATCH /v2/rates/:service_type/:rate_name/projects/:project_uuid.
+// ProjectRatePatchRequest is the request payload format for PATCH /v2/rates/:service_name/:rate_name/projects/:project_uuid.
 type ProjectRatePatchRequest struct {
 	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZonePatchRequest `json:"availability_zones"`
 }

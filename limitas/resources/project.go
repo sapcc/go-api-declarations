@@ -38,7 +38,7 @@ type ProjectReport struct {
 // ProjectAreaReport contains data for one area.
 // It appears in [ProjectReport].
 type ProjectAreaReport struct {
-	Services map[limitas.ServiceType]ProjectServiceReport `json:"services"`
+	Services map[limitas.ServiceName]ProjectServiceReport `json:"services"`
 }
 
 // ProjectServiceReport contains data for one service.
@@ -102,7 +102,7 @@ type ProjectHistoricalReport struct {
 	Duration limitas.Window `json:"duration"`
 }
 
-// ProjectResourcePatchRequest is the request payload format for PATCH /v2/resources/:service_type/:resource_name/projects/:project_uuid.
+// ProjectResourcePatchRequest is the request payload format for PATCH /v2/resources/:service_name/:resource_name/projects/:project_uuid.
 type ProjectResourcePatchRequest struct {
 	MaxQuota         Option[limitas.Uint64OrNegativeOne] `json:"max_quota,omitzero"`         // None means no change, -1 means infinite (remove the MaxQuota)
 	ForbidAutogrowth Option[bool]                        `json:"forbid_autogrowth,omitzero"` // None means no change

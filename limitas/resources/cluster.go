@@ -31,7 +31,7 @@ type ClusterReport struct {
 // ClusterAreaReport contains data for one area.
 // It appears in [ClusterReport].
 type ClusterAreaReport struct {
-	Services map[limitas.ServiceType]ClusterServiceReport `json:"services"`
+	Services map[limitas.ServiceName]ClusterServiceReport `json:"services"`
 }
 
 // ClusterServiceReport contains data for one service.

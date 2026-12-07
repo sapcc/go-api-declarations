@@ -8,12 +8,12 @@ import . "go.xyrillian.de/gg/option"
 // GenericReportOptions contains query parameter options shared between resources and rates reports.
 // It appears in the ReportOptions types of the subpackages.
 type GenericReportOptions struct {
-	// Area is a grouping, used to filter for multiple services
-	Area Option[AreaName] `q:"area"`
-	// ServiceType filters services by type
-	ServiceType Option[ServiceType] `q:"service"`
-	// Category is a grouping, used to filter for multiple resources or rates
-	Category Option[CategoryName] `q:"category"`
+	// AreaName is a grouping, used to filter for multiple services
+	AreaName Option[AreaName] `q:"area"`
+	// ServiceName filters services by name
+	ServiceName Option[ServiceName] `q:"service"`
+	// CategoryName is a grouping, used to filter for multiple resources or rates
+	CategoryName Option[CategoryName] `q:"category"`
 	// enrich response with InfoReport
 	WithInfo bool `q:"with,value:info"`
 }

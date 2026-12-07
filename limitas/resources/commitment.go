@@ -22,7 +22,7 @@ type Commitment struct {
 	Duration CommitmentDuration `json:"duration"`
 
 	ProjectUUID      limitas.ProjectUUID      `json:"project_id,omitempty"`
-	ServiceType      limitas.ServiceType      `json:"service"`
+	ServiceName      limitas.ServiceName      `json:"service"`
 	ResourceName     limitas.ResourceName     `json:"resource"`
 	AvailabilityZone limitas.AvailabilityZone `json:"availability_zone"`
 
@@ -69,7 +69,7 @@ type CommitmentRequest struct {
 	Duration CommitmentDuration `json:"duration"`
 
 	ProjectUUID      limitas.ProjectUUID      `json:"project_id"`
-	ServiceType      limitas.ServiceType      `json:"service"`
+	ServiceName      limitas.ServiceName      `json:"service"`
 	ResourceName     limitas.ResourceName     `json:"resource"`
 	AvailabilityZone limitas.AvailabilityZone `json:"availability_zone"`
 
@@ -117,7 +117,7 @@ type CommitmentReceiveRequest struct {
 
 // CommitmentConvertRequest is the request payload format for POST /v2/commitments/:uuid/convert.
 type CommitmentConvertRequest struct {
-	TargetServiceType  limitas.ServiceType  `json:"target_service"`
+	TargetServiceName  limitas.ServiceName  `json:"target_service"`
 	TargetResourceName limitas.ResourceName `json:"target_resource"`
 }
 

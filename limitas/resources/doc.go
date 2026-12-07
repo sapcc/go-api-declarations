@@ -36,7 +36,7 @@
 // A cloud-admin token can receive data for requests with and without project_uuid/ domain_uuid.
 //   - On success, the response body payload will be of type [ProjectGetResponse].
 //
-// # Endpoint: PATCH /v2/resources/:service_type/:resource_name/projects/:project_uuid
+// # Endpoint: PATCH /v2/resources/:service_name/:resource_name/projects/:project_uuid
 //
 // Updates the user-specified resource values for a project, if permissions allow.
 // A project-scoped token can only access this path, if its project_uuid is set in the URL parameter - but the max_quota parameter is unavailable.

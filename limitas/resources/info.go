@@ -23,7 +23,7 @@ type InfoReport struct {
 // It appears in [InfoReport].
 type AreaInfoReport struct {
 	DisplayName string                                    `json:"display_name"`
-	Services    map[limitas.ServiceType]ServiceInfoReport `json:"services"`
+	Services    map[limitas.ServiceName]ServiceInfoReport `json:"services"`
 }
 
 // ServiceInfoReport contains details about a service.
@@ -58,10 +58,10 @@ type ResourceInfoReport struct {
 // For example, "FromAmount = 2" of the source resource and "ToAmount = 3" of the target resource corresponds to a 2:3 conversion rate.
 // It appears in [ResourceInfoReport].
 type CommitmentConversionTarget struct {
-	FromAmount     uint64               `json:"from"`
-	ToAmount       uint64               `json:"to"`
-	TargetService  limitas.ServiceType  `json:"target_service"`
-	TargetResource limitas.ResourceName `json:"target_resource"`
-	OneWay         bool                 `json:"one_way,omitempty"` // denotes whether this conversion can be reverted
-	AllowRounding  bool                 `json:"allow_rounding,omitempty"`
+	FromAmount         uint64               `json:"from"`
+	ToAmount           uint64               `json:"to"`
+	TargetServiceName  limitas.ServiceName  `json:"target_service"`
+	TargetResourceName limitas.ResourceName `json:"target_resource"`
+	OneWay             bool                 `json:"one_way,omitempty"` // denotes whether this conversion can be reverted
+	AllowRounding      bool                 `json:"allow_rounding,omitempty"`
 }

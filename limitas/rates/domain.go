@@ -32,7 +32,7 @@ type DomainReport struct {
 // DomainAreaReport contains data for one area.
 // It appears in [DomainReport].
 type DomainAreaReport struct {
-	Services map[limitas.ServiceType]DomainServiceReport `json:"services"`
+	Services map[limitas.ServiceName]DomainServiceReport `json:"services"`
 }
 
 // DomainServiceReport contains data for one service.

@@ -36,7 +36,7 @@
 // A cloud-admin token can receive data for requests with and without project_uuid/ domain_uuid.
 //   - On success, the response body payload will be of type [ProjectGetResponse].
 //
-// # Endpoint: PATCH /v2/rates/:service_type/:rate_name/projects/:project_uuid
+// # Endpoint: PATCH /v2/rates/:service_name/:rate_name/projects/:project_uuid
 //
 // Updates a project's rate limit for a single rate, if permissions allow.
 //   - The request body payload must be of type [ProjectRatePatchRequest].

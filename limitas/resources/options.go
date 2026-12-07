@@ -57,8 +57,8 @@ type CommitmentListOptions struct {
 	OnlyPublic  bool                        `q:"public"`       // list all commitments in all projects that have transfer_status = "public" (for marketplace usecase)
 	DomainUUID  Option[string]              `q:"domain_uuid"`  // if given, must be below authenticated scope; if not given, shows all commitments within authenticated scope (except if OnlyPublic = true, see there)
 	// the service/resource related filters are also considered main filters; if category or resource are given, service is mandatory
-	ServiceType  Option[limitas.ServiceType]  `q:"service"`
-	Category     Option[limitas.CategoryName] `q:"category"`
+	ServiceName  Option[limitas.ServiceName]  `q:"service"`
+	CategoryName Option[limitas.CategoryName] `q:"category"`
 	ResourceName Option[limitas.ResourceName] `q:"resource"`
 
 	// extra filters

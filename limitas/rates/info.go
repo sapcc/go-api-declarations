@@ -23,7 +23,7 @@ type InfoReport struct {
 // It appears in [InfoReport].
 type AreaInfoReport struct {
 	DisplayName string                                    `json:"display_name"`
-	Services    map[limitas.ServiceType]ServiceInfoReport `json:"services"`
+	Services    map[limitas.ServiceName]ServiceInfoReport `json:"services"`
 }
 
 // ServiceInfoReport contains details about a service.

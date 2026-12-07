@@ -15,7 +15,7 @@ type AvailabilityReport struct {
 // AreaAvailabilityReport groups services into areas, which are defined in the Limes config.
 // It appears in [AvailabilityReport].
 type AreaAvailabilityReport struct {
-	Services map[limitas.ServiceType]ServiceAvailabilityReport `json:"services"`
+	Services map[limitas.ServiceName]ServiceAvailabilityReport `json:"services"`
 }
 
 // ServiceAvailabilityReport contains details about a service.

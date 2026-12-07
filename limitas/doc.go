@@ -22,7 +22,7 @@
 //   - Each service is grouped into an area, and each resource/rate within a service is grouped into a category.
 //     These groupings are purely informational, and can be used to filter reports or to organize UIs displaying data from the Limes API.
 //
-// Service types and area names are unique, but the names of categories, resources and rates are only unique within their respective service.
+// Area and service names are unique across all services; but the names of categories, resources and rates are only unique within their respective service.
 // Thus, resources and rates are usually named in conjunction with their respective service name.
 // For example, there may be multiple resources called "capacity", but "swift/capacity" refers specifically to the "capacity" resource in the "swift" service.
 //
@@ -124,13 +124,10 @@ import "github.com/sapcc/go-api-declarations/liquid"
 // This type is used to distinguish area names from other types of string values in structs and function signatures.
 type AreaName string
 
-// ServiceType identifies a backend service that can have resources or rates.
+// ServiceName identifies a backend service that can have resources or rates.
 //
-// This type is used to distinguish service types from other types of string values in structs and function signatures.
-//
-// TODO: not congruent with the "service type" field from the Keystone catalog anymore -> rename to ServiceName for consistency? -> yes
-// TODO: also fix all instances of "service type" within prose (except where actually refering to the Keystone service catalog)
-type ServiceType string
+// This type is used to distinguish service names from other types of string values in structs and function signatures.
+type ServiceName string
 
 // CategoryName identifies a category, that is: a set of resources and rates within a service.
 // This grouping is purely informational, cf. the package-level documentation for details.
