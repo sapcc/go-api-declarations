@@ -34,26 +34,6 @@ func TestUnmarshalRFC3339Time(t *testing.T) {
 	}
 }
 
-func TestMarshalRFC3339NanoTime(t *testing.T) {
-	tst := time.Date(2024, 3, 15, 12, 30, 45, 123456789, time.UTC)
-	u := RFC3339NanoEncodedTime{Time: tst}
-
-	buf, err := json.Marshal(u)
-	if assert.ErrEqual(t, err, nil) {
-		assert.Equal(t, string(buf), `"2024-03-15T12:30:45.123456789Z"`)
-	}
-}
-
-func TestUnmarshalRFC3339NanoTime(t *testing.T) {
-	input := `"2024-03-15T12:30:45.123456789Z"`
-
-	var u RFC3339NanoEncodedTime
-	err := json.Unmarshal([]byte(input), &u)
-	if assert.ErrEqual(t, err, nil) {
-		assert.Equal(t, u.Time, time.Date(2024, 3, 15, 12, 30, 45, 123456789, time.UTC))
-	}
-}
-
 func TestMarshalUint64OrNegativeOne(t *testing.T) {
 	u := Uint64OrNegativeOne(Some(uint64(12345)))
 

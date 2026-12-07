@@ -33,11 +33,6 @@ func (t *RFC3339EncodedTime) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	return err
 }
 
-// RFC3339NanoEncodedTime is a time.Time that marshals into JSON as RFC3339Nano timestamp.
-type RFC3339NanoEncodedTime struct {
-	time.Time
-}
-
 // IntoRFC3339EncodedTime converts a time.Time to an RFC3339EncodedTime.
 func IntoRFC3339EncodedTime(t time.Time) RFC3339EncodedTime {
 	return RFC3339EncodedTime{Time: t}
@@ -46,22 +41,6 @@ func IntoRFC3339EncodedTime(t time.Time) RFC3339EncodedTime {
 // FromRFC3339EncodedTime converts an RFC3339EncodedTime to a time.Time.
 func FromRFC3339EncodedTime(t RFC3339EncodedTime) time.Time {
 	return t.Time
-}
-
-// MarshalJSONTo implements the [json.MarshalerTo] interface.
-func (t RFC3339NanoEncodedTime) MarshalJSONTo(enc *jsontext.Encoder) error {
-	return json.MarshalEncode(enc, t.UTC().Format(time.RFC3339Nano))
-}
-
-// UnmarshalJSONFrom implements the [json.UnmarshalerFrom] interface.
-func (t *RFC3339NanoEncodedTime) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var s string
-	err := json.UnmarshalDecode(dec, &s)
-	if err != nil {
-		return err
-	}
-	t.Time, err = time.Parse(time.RFC3339Nano, s)
-	return err
 }
 
 // Uint64OrNegativeOne has all values of a uint64 and -1.
@@ -117,8 +96,6 @@ func (t Uint64OrNegativeOne) AsOption() Option[uint64] {
 
 var (
 	_ json.MarshalerTo     = RFC3339EncodedTime{}
-	_ json.UnmarshalerFrom = &RFC3339EncodedTime{}
-	_ json.MarshalerTo     = RFC3339NanoEncodedTime{}
 	_ json.UnmarshalerFrom = &RFC3339EncodedTime{}
 	_ json.MarshalerTo     = Uint64OrNegativeOne{}
 	_ json.UnmarshalerFrom = &Uint64OrNegativeOne{}
