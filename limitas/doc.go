@@ -118,14 +118,11 @@ package limitas
 
 import "github.com/sapcc/go-api-declarations/liquid"
 
-// Area identifies a set of services.
-// Each service must belong to exactly one area.
-// This classification can be used to filter reports (see [GenericReportOpts]), or to organize UIs displaying data for several services.
+// AreaName identifies an area, that is: a set of services.
+// This grouping is purely informational, cf. the package-level documentation for details.
 //
 // This type is used to distinguish area names from other types of string values in structs and function signatures.
-//
-// TODO: rename to AreaName for consistency? -> yes
-type Area string
+type AreaName string
 
 // ServiceType identifies a backend service that can have resources or rates.
 //
@@ -136,8 +133,7 @@ type Area string
 type ServiceType string
 
 // CategoryName identifies a category, that is: a set of resources and rates within a service.
-// Each resource and rate must belong to exactly one category.
-// This classification can be used to filter reports (see [GenericReportOpts]), or to organize UIs displaying data for several services.
+// This grouping is purely informational, cf. the package-level documentation for details.
 //
 // This type is used to distinguish category names from other types of string values in structs and function signatures.
 type CategoryName = liquid.CategoryName

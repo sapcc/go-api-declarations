@@ -9,7 +9,7 @@ import . "go.xyrillian.de/gg/option"
 // It appears in the ReportOptions types of the subpackages.
 type GenericReportOptions struct {
 	// Area is a grouping, used to filter for multiple services
-	Area Option[Area] `q:"area"`
+	Area Option[AreaName] `q:"area"`
 	// ServiceType filters services by type
 	ServiceType Option[ServiceType] `q:"service"`
 	// Category is a grouping, used to filter for multiple resources or rates
