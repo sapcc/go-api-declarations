@@ -57,7 +57,7 @@ type ResourceInfoReport struct {
 // The conversion rate is represented as an integer fraction:
 // For example, "FromAmount = 2" of the source resource and "ToAmount = 3" of the target resource corresponds to a 2:3 conversion rate.
 // It appears in [ResourceInfoReport].
-type CommitmentConversionTarget struct {
+type CommitmentConversionTarget struct { // TODO: "target" is a weird name, conversions _have_ a target instead of being one; suggestion: reuse the name "conversion rule" from the config
 	FromAmount         uint64               `json:"from"`
 	ToAmount           uint64               `json:"to"`
 	TargetServiceName  limitas.ServiceName  `json:"targetService"`

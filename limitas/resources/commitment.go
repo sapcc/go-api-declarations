@@ -38,6 +38,7 @@ type Commitment struct {
 	CreatorUUID string `json:"creatorUUID,omitempty"`
 	CreatorName string `json:"creatorName,omitempty"`
 	// CanBeDeleted will be true if the commitment can be deleted by the same user who saw this object in response to a GET query.
+	// As of this writing, commitments are deletable if they are at most 24 hours old and have never been transferred.
 	CanBeDeleted bool `json:"canBeDeleted,omitempty"`
 	// ConfirmBy is unset if and only if the commitment was created in status "confirmed".
 	ConfirmBy Option[limitas.RFC3339EncodedTime] `json:"confirmBy,omitzero"`
@@ -98,8 +99,10 @@ type CommitmentSplitRequest struct {
 }
 
 // CommitmentMergeRequest is the request payload format for POST /v2/commitments/merge.
+//
+// All referenced commitments must belong to the same project, resource and availability zone.
 type CommitmentMergeRequest struct {
-	CommitmentUUIDs []CommitmentUUID `json:"commitmentUUIDs"` // all must be in the same project AZ resource
+	CommitmentUUIDs []CommitmentUUID `json:"commitmentUUIDs"`
 }
 
 // CommitmentRenewRequest is the request payload format for POST /v2/commitments/:uuid/renew.
@@ -110,9 +113,16 @@ type CommitmentRenewRequest struct {
 
 // CommitmentReceiveRequest is the request payload format for POST /v2/commitments/:uuid/receive.
 type CommitmentReceiveRequest struct {
-	TargetProjectUUID limitas.ProjectUUID `json:"targetProjectUUID"`       // token scope must cover this project
-	TransferToken     string              `json:"transferToken,omitempty"` // may be empty if token scope covers source project
-	Amount            Option[uint64]      `json:"amount,omitzero"`         // if set, split the commitment and only transfer this portion
+	// The requester must have permission to create commitments in the target project.
+	TargetProjectUUID limitas.ProjectUUID `json:"targetProjectUUID"`
+
+	// Must contain the value of the same name from the commitment.
+	// May be left empty if the requester has access to list commitments in the source project.
+	TransferToken string `json:"transferToken,omitempty"`
+
+	// If set to an amount smaller than the commitment's amount,
+	// the commitment will be split and only this portion will be transferred.
+	Amount Option[uint64] `json:"amount,omitzero"`
 }
 
 // CommitmentConvertRequest is the request payload format for POST /v2/commitments/:uuid/convert.

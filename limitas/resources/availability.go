@@ -39,5 +39,7 @@ type ResourceAvailabilityReport struct {
 // AZResourceAvailabilityReport contains details about a single availability zone.
 // It appears in [ResourceAvailabilityReport].
 type AZResourceAvailabilityReport struct {
+	// How much free capacity is available to be consumed in the whole cluster
+	// (that is, not used or covered by a commitment yet).
 	AvailableCapacity uint64 `json:"available"`
 }
