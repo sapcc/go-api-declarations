@@ -18,7 +18,7 @@ type ReportOptions struct {
 	// ResourceName filters resources by name
 	ResourceName Option[limitas.ResourceName] `q:"resource"`
 	// WithCommitmentStats enriches the response with Committed values
-	WithCommitmentStats bool `q:"with,value:commitment_stats"`
+	WithCommitmentStats bool `q:"with,value:commitmentStats"`
 }
 
 // ClusterReportOptions contains query parameter options for cluster resource reports.
@@ -45,17 +45,17 @@ type ProjectReportOptions struct {
 	// WithSubresources enriches the response with Subresources values which is only allowed for users with certain permissions
 	WithSubresources bool `q:"with,value:subresources"`
 	// WithHistoricalUsage enriches the response with HistoricalUsage values which is only allowed for users with certain permissions
-	WithHistoricalUsage bool `q:"with,value:historical_usage"`
+	WithHistoricalUsage bool `q:"with,value:historicalUsage"`
 	// DomainUUID is a special entity filter which is only allowed for users with certain permissions
-	DomainUUID Option[limitas.DomainUUID] `q:"domain_uuid"`
+	DomainUUID Option[limitas.DomainUUID] `q:"domainUUID"`
 }
 
 // CommitmentListOptions contains query parameters for GET /v2/commitments.
 type CommitmentListOptions struct {
 	// main filters; at least one of these must be given; the following are not compatible with each other
-	ProjectUUID Option[limitas.ProjectUUID] `q:"project_uuid"` // if given, must be below authenticated scope; if not given, shows all commitments within authenticated scope (except if OnlyPublic = true, see there)
-	OnlyPublic  bool                        `q:"public"`       // list all commitments in all projects that have transfer_status = "public" (for marketplace usecase)
-	DomainUUID  Option[string]              `q:"domain_uuid"`  // if given, must be below authenticated scope; if not given, shows all commitments within authenticated scope (except if OnlyPublic = true, see there)
+	ProjectUUID Option[limitas.ProjectUUID] `q:"projectUUID"` // if given, must be below authenticated scope; if not given, shows all commitments within authenticated scope (except if OnlyPublic = true, see there)
+	OnlyPublic  bool                        `q:"public"`      // list all commitments in all projects that have transfer_status = "public" (for marketplace usecase)
+	DomainUUID  Option[string]              `q:"domainUUID"`  // if given, must be below authenticated scope; if not given, shows all commitments within authenticated scope (except if OnlyPublic = true, see there)
 	// the service/resource related filters are also considered main filters; if category or resource are given, service is mandatory
 	ServiceName  Option[limitas.ServiceName]  `q:"service"`
 	CategoryName Option[limitas.CategoryName] `q:"category"`

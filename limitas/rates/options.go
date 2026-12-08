@@ -33,5 +33,5 @@ type ProjectReportOptions struct {
 	// WithTiming enriches the response with ScrapedAt values which is only allowed for users with certain permissions
 	WithTiming bool `q:"with,value:timing"`
 	// DomainUUID is a special entity filter which is only allowed for users with certain permissions
-	DomainUUID Option[limitas.DomainUUID] `q:"domain_uuid"`
+	DomainUUID Option[limitas.DomainUUID] `q:"domainUUID"`
 }
