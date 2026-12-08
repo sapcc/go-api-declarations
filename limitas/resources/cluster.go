@@ -21,20 +21,22 @@ type ClusterGetResponse struct {
 	ClusterReport ClusterReport      `json:"clusterReport"`
 }
 
-// ClusterReport groups services of the whole cluster into areas,
-// which are defined in the config.
+// ClusterReport contains cluster-wide dynamic resource data for all services and resources
+// (that are not excluded by requested filters).
 // It appears in [ClusterGetResponse].
 type ClusterReport struct {
 	Areas map[limitas.AreaName]ClusterAreaReport `json:"areas"`
 }
 
-// ClusterAreaReport contains data for one area.
+// ClusterAreaReport contains cluster-wide dynamic resource data for all services and resources within one area
+// (that are not excluded by requested filters).
 // It appears in [ClusterReport].
 type ClusterAreaReport struct {
 	Services map[limitas.ServiceName]ClusterServiceReport `json:"services"`
 }
 
-// ClusterServiceReport contains data for one service.
+// ClusterServiceReport contains cluster-wide dynamic resource data for a single service and all resources within it
+// (that are not excluded by requested filters).
 // It appears in [ClusterAreaReport].
 type ClusterServiceReport struct {
 	// ScrapedAt is the most recent time at which capacity and usage data for this service within this
@@ -44,13 +46,14 @@ type ClusterServiceReport struct {
 	Categories map[limitas.CategoryName]ClusterCategoryReport `json:"categories"`
 }
 
-// ClusterCategoryReport groups resources into categories, which are defined in the config.
+// ClusterCategoryReport contains cluster-wide dynamic resource data for all resources within one category of a particular service
+// (that are not excluded by requested filters).
 // It appears in [ClusterServiceReport].
 type ClusterCategoryReport struct {
 	Resources map[limitas.ResourceName]ClusterResourceReport `json:"resources"`
 }
 
-// ClusterResourceReport contains data for one resource.
+// ClusterResourceReport contains cluster-wide dynamic resource data for a single resource.
 // It appears in [ClusterCategoryReport].
 //
 // The set of keys in the AvailabilityZones field depends on the resource's topology, as described in the documentation for type [Topology].
@@ -58,7 +61,7 @@ type ClusterResourceReport struct {
 	AvailabilityZones map[limitas.AvailabilityZone]ClusterAvailabilityZoneReport `json:"availabilityZones"`
 }
 
-// ClusterAvailabilityZoneReport contains the data for an availability zone.
+// ClusterAvailabilityZoneReport contains cluster-wide dynamic resource data for a single resource in a single availability zone.
 // It appears in [ClusterResourceReport].
 type ClusterAvailabilityZoneReport struct {
 	// Capacity is what Limes considers the usable amount of this resource.
@@ -68,12 +71,12 @@ type ClusterAvailabilityZoneReport struct {
 	RawCapacity uint64 `json:"rawCapacity"`
 	// OverallUsage is what the service reports as overall usage, including usages that cannot be attributed to
 	// OpenStack-projects (like management workload). This is only shown if the backend does report this figure.
-	OverallUsage Option[uint64] `json:"overallUsage,omitzero"`
+	OverallUsage Option[uint64] `json:"overallUsage,omitzero"` // TODO: I vaguely remember that we wanted to get rid of this
 	// Usage is the sum of the usages across all projects as reported by the service.
 	Usage uint64 `json:"usage"`
 	// Committed is the sum of committed amounts across all projects grouped by their Status and then CommitmentDuration.
 	// It is populated sparsely, so that only status and durations which exist will appear .
-	// It is only returned when the resource supports commitments.
+	// It is only returned when the resource supports commitments. (TODO: incorrect, also when there are existing commitments, even if no new allowed)
 	// It is only returned when the respective query option with=commitment_stats is set.
 	Committed map[CommitmentStatus]map[CommitmentDuration]uint64 `json:"committed,omitempty"`
 	// CommittedConfirmedUnutilized is the sum of CommittedConfirmed - Usage for each project in this cluster.

@@ -11,9 +11,8 @@ import (
 	"github.com/sapcc/go-api-declarations/limitas"
 )
 
-// ProjectGetResponse is the response type for GET /v2/resources/projects(/:project_uuid)?.
-// It contains the latest state of all dynamic resource data for one or many projects.
-// The data comes directly from the project level.
+// ProjectGetResponse is the response type for GET /v2/resources/projects and GET /v2/resources/projects/:project_uuid.
+// It contains the latest state of all project-level dynamic resource data for one or many projects.
 type ProjectGetResponse struct {
 	// InfoReport is what GET /v2/resources/info would report.
 	// It is only returned when the respective query option with=info is set.
@@ -21,27 +20,30 @@ type ProjectGetResponse struct {
 	DomainReports map[limitas.DomainUUID]ProjectsByDomainReport `json:"domains"`
 }
 
-// ProjectsByDomainReport groups all projects for one domain.
+// ProjectsByDomainReport groups [ProjectReport] instances for projects in the same domain.
 // It appears in [ProjectGetResponse].
 type ProjectsByDomainReport struct {
 	ProjectReports map[limitas.ProjectUUID]ProjectReport `json:"projects"`
 }
 
-// ProjectReport groups all services for one project into areas,
-// which are defined in the config.
+// ProjectReport contains project-level dynamic resource data for all services and resources
+// (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [ProjectGetResponse].
 type ProjectReport struct {
+	// TODO: ProjectMetadata.Domain is duplicated across all projects of the same domain
 	limitas.ProjectMetadata
 	Areas map[limitas.AreaName]ProjectAreaReport `json:"areas"`
 }
 
-// ProjectAreaReport contains data for one area.
+// ProjectAreaReport contains project-wide dynamic resource data for all services and resources within one area
+// (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [ProjectReport].
 type ProjectAreaReport struct {
 	Services map[limitas.ServiceName]ProjectServiceReport `json:"services"`
 }
 
-// ProjectServiceReport contains data for one service.
+// ProjectServiceReport contains project-wide dynamic resource data for a single service and all resources within it
+// (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [ProjectAreaReport].
 type ProjectServiceReport struct {
 	// ScrapedAt is the most recent time at which usage data for this service within this
@@ -51,13 +53,14 @@ type ProjectServiceReport struct {
 	Categories map[limitas.CategoryName]ProjectCategoryReport `json:"categories"`
 }
 
-// ProjectCategoryReport groups resources into categories, which are defined in the config.
+// ProjectCategoryReport contains project-wide dynamic resource data for all resources within one category of a particular service
+// (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [ProjectServiceReport].
 type ProjectCategoryReport struct {
 	Resources map[limitas.ResourceName]ProjectResourceReport `json:"resources"`
 }
 
-// ProjectResourceReport contains data for one resource.
+// ProjectResourceReport contains project-wide dynamic resource data for a single resource.
 // It appears in [ProjectCategoryReport].
 //
 // The set of keys in the AvailabilityZones field depends on the resource's topology, as described in the documentation for type [Topology].
@@ -69,7 +72,7 @@ type ProjectResourceReport struct {
 	ForbidAutogrowth Option[bool]   `json:"forbidAutogrowth,omitzero"`
 }
 
-// ProjectAvailabilityZoneReport contains the data for an availability zone.
+// ProjectAvailabilityZoneReport contains project-wide dynamic resource data for a single resource in a single availability zone.
 // It appears in [ProjectResourceReport].
 type ProjectAvailabilityZoneReport struct {
 	// Usage is the usage in this project as reported by the service.
@@ -97,7 +100,7 @@ type ProjectAvailabilityZoneReport struct {
 
 // ProjectHistoricalReport contains historical summed data for an availability zone.
 // It appears in [ProjectAvailabilityZoneReport].
-type ProjectHistoricalReport struct {
+type ProjectHistoricalReport struct { // TODO: remove reference to "project" from name? there is nothing inherently project-level about this
 	MinUsage uint64         `json:"minUsage"`
 	MaxUsage uint64         `json:"maxUsage"`
 	Duration limitas.Window `json:"duration"`

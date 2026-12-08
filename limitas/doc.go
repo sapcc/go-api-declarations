@@ -38,6 +38,11 @@
 // This describes how much of the resource is used by objects created within the project.
 // For example, the usage for the resource "nova/cores" is the sum of all vCPUs allocated to each VM in that project.
 //
+// Some resources report a physical usage value for each Keystone project.
+// This describes how much of the resource is physically used instead of just being allocated to a relevant virtual or logical unit.
+// For example, an NFS share with a total size of 10 GiB containing 3 GiB worth of files would contribute 10 GiB of usage, but only 3 GiB of physical usage towards the resource "manila/share_capacity".
+// As a rule of thumb, for resources that draw the distinction, usage can be overcommitted, but physical usage cannot.
+//
 // Some resources report a quota value for each Keystone project.
 // If so, provisioning of new assets will be rejected with "quota exceeded" if and only if usage would exceed quota afterwards.
 //
@@ -163,3 +168,5 @@ type DomainUUID string
 //
 // This type is used to distinguish project UUIDs from other types of string values in structs and function signatures.
 type ProjectUUID = liquid.ProjectUUID
+
+// TODO: general reminder, docstrings for report structs and their contents not reviewed yet (except for the generic Area-Service-Category-Resource/Rate structure levels)

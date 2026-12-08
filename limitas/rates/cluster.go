@@ -13,7 +13,7 @@ import (
 
 // ClusterGetResponse is the response type for GET /v2/rates/cluster.
 // It contains the latest state of all dynamic rate data for the whole cluster.
-// This can only contain summed data from project level.
+// This can contain summed data from project level or data only available on cluster level.
 type ClusterGetResponse struct {
 	// InfoReport is what GET /v2/rates/info would report.
 	// It is only returned when the respective query option with=info is set.
@@ -21,32 +21,35 @@ type ClusterGetResponse struct {
 	ClusterReport ClusterReport      `json:"clusterReport"`
 }
 
-// ClusterReport groups services of the whole cluster into areas,
-// which are defined in the config.
+// ClusterReport contains cluster-wide dynamic rate data for all services and rates
+// (that are not excluded by requested filters).
 // It appears in [ClusterGetResponse].
 type ClusterReport struct {
 	Areas map[limitas.AreaName]ClusterAreaReport `json:"areas"`
 }
 
-// ClusterAreaReport contains data for one area.
+// ClusterAreaReport contains cluster-wide dynamic rate data for all services and rates within one area
+// (that are not excluded by requested filters).
 // It appears in [ClusterReport].
 type ClusterAreaReport struct {
 	Services map[limitas.ServiceName]ClusterServiceReport `json:"services"`
 }
 
-// ClusterServiceReport contains data for one service.
+// ClusterServiceReport contains cluster-wide dynamic rate data for a single service and all rates within it
+// (that are not excluded by requested filters).
 // It appears in [ClusterAreaReport].
 type ClusterServiceReport struct {
 	Categories map[limitas.CategoryName]ClusterCategoryReport `json:"categories"`
 }
 
-// ClusterCategoryReport groups rates into categories, which are defined in the config.
+// ClusterCategoryReport contains cluster-wide dynamic rate data for all rates within one category of a particular service
+// (that are not excluded by requested filters).
 // It appears in [ClusterServiceReport].
 type ClusterCategoryReport struct {
 	Rates map[limitas.RateName]ClusterRateReport `json:"rates"`
 }
 
-// ClusterRateReport contains data for one rate.
+// ClusterRateReport contains cluster-wide dynamic rate data for a single rate.
 // It appears in [ClusterCategoryReport].
 //
 // The set of keys in the AvailabilityZones field depends on the rate's topology, as described in the documentation for type [Topology].
@@ -54,7 +57,7 @@ type ClusterRateReport struct {
 	AvailabilityZones map[limitas.AvailabilityZone]ClusterAvailabilityZoneReport `json:"availabilityZones"`
 }
 
-// ClusterAvailabilityZoneReport contains data for one availability zone.
+// ClusterAvailabilityZoneReport contains cluster-wide dynamic rate data for a single rate in a single availability zone.
 // It appears in [ClusterRateReport].
 type ClusterAvailabilityZoneReport struct {
 	// If the rate does not report usage, this field will contain None.

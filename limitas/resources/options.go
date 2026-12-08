@@ -15,7 +15,7 @@ import (
 // It appears in types [ClusterReportOptions], [DomainReportOptions] and [ProjectReportOptions].
 type ReportOptions struct {
 	limitas.GenericReportOptions
-	// If set, report only on rates with this name (in all matching services and categories in which such a rate exists).
+	// If set, report only on resources with this name (in all matching services and categories in which such a resource exists).
 	ResourceName Option[limitas.ResourceName] `q:"resource"`
 	// If set, populate Committed/UsageUncommitted/CommittedConfirmedUnutilized fields in the response.
 	WithCommitmentStats bool `q:"with,value:commitmentStats"`

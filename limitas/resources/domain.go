@@ -9,7 +9,7 @@ import (
 	"github.com/sapcc/go-api-declarations/limitas"
 )
 
-// DomainGetResponse is the response type for GET /v2/resources/domains(/:domain_uuid)?.
+// DomainGetResponse is the response type for GET /v2/resources/domains and GET /v2/resources/domains/:domain_uuid.
 // It contains the latest state of all dynamic resource data for one or many domains.
 // This can only contain summed data from project level.
 type DomainGetResponse struct {
@@ -19,33 +19,36 @@ type DomainGetResponse struct {
 	DomainReports map[limitas.DomainUUID]DomainReport `json:"domains"`
 }
 
-// DomainReport groups all services for one domain into areas,
-// which are defined in the config.
+// DomainReport contains domain-wide dynamic resource data for all services and resources
+// (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [DomainGetResponse].
 type DomainReport struct {
 	limitas.DomainMetadata
 	Areas map[limitas.AreaName]DomainAreaReport `json:"areas"`
 }
 
-// DomainAreaReport contains data for one area.
+// DomainAreaReport contains domain-wide dynamic resource data for all services and resources within one area
+// (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [DomainReport].
 type DomainAreaReport struct {
 	Services map[limitas.ServiceName]DomainServiceReport `json:"services"`
 }
 
-// DomainServiceReport contains data for one service.
+// DomainServiceReport contains domain-wide dynamic resource data for a single service and all resources within it
+// (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [DomainAreaReport].
 type DomainServiceReport struct {
 	Categories map[limitas.CategoryName]DomainCategoryReport `json:"categories"`
 }
 
-// DomainCategoryReport groups resources into categories, which are defined in the config.
+// DomainCategoryReport contains domain-wide dynamic resource data for all resources within one category of a particular service
+// (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [DomainServiceReport].
 type DomainCategoryReport struct {
 	Resources map[limitas.ResourceName]DomainResourceReport `json:"resources"`
 }
 
-// DomainResourceReport contains data for one resource.
+// DomainResourceReport contains domain-wide dynamic resource data for a single resource.
 // It appears in [DomainCategoryReport].
 //
 // The set of keys in the AvailabilityZones field depends on the resource's topology, as described in the documentation for type [Topology].
@@ -53,7 +56,7 @@ type DomainResourceReport struct {
 	AvailabilityZones map[limitas.AvailabilityZone]DomainAvailabilityZoneReport `json:"availabilityZones"`
 }
 
-// DomainAvailabilityZoneReport contains the data for an availability zone.
+// DomainAvailabilityZoneReport contains domain-wide dynamic resource data for a single resource in a single availability zone.
 // It appears in [DomainResourceReport].
 type DomainAvailabilityZoneReport struct {
 	// Usage is the sum of the usages across projects in this domain as reported by the service.

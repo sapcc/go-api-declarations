@@ -10,23 +10,23 @@ import (
 )
 
 // InfoReport is the response type for GET /v2/rates/info.
-// It contains all metadata information about the cluster's services and rates.
+// It contains metadata for all services and rates
+// (that the requester's token has access to, and which are not excluded by requested filters).
 type InfoReport struct {
 	// All AZs known to Limes (excluding pseudo-AZs like "any").
-	AllAZs []limitas.AvailabilityZone `json:"allAZs"`
-	// The Area is a grouping of multiple services which serve similar purposes.
-	// E.g. compute, storage, network, etc.
-	Areas map[limitas.AreaName]AreaInfoReport `json:"areas"`
+	AllAZs []limitas.AvailabilityZone          `json:"allAZs"`
+	Areas  map[limitas.AreaName]AreaInfoReport `json:"areas"`
 }
 
-// AreaInfoReport groups services into areas, which are defined in the config.
-// It appears in [InfoReport].
+// AreaInfoReport contains metadata for all services and rates within one area
+// (that the requester's token has access to, and which are not excluded by requested filters).
 type AreaInfoReport struct {
 	DisplayName string                                    `json:"displayName"`
 	Services    map[limitas.ServiceName]ServiceInfoReport `json:"services"`
 }
 
-// ServiceInfoReport contains details about a service.
+// ServiceInfoReport contains metadata for a single service and all rates within it
+// (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [AreaInfoReport].
 type ServiceInfoReport struct {
 	Version     int64                                       `json:"version"`
@@ -34,19 +34,15 @@ type ServiceInfoReport struct {
 	Categories  map[limitas.CategoryName]CategoryInfoReport `json:"categories"`
 }
 
-// CategoryInfoReport groups rates into categories.
+// CategoryInfoReport contains metadata for all rates within one category of a particular service
+// (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [ServiceInfoReport].
-//
-// Currently, there is no way to configure rates into categories, so all rates
-// reside within a category with the same name as the service.
-// This structure currently only exists for symmetry with [resourcesv2.InfoReport],
-// and for being able to add full support for categories later if required.
 type CategoryInfoReport struct {
 	DisplayName string                              `json:"displayName"`
 	Rates       map[limitas.RateName]RateInfoReport `json:"rates"`
 }
 
-// RateInfoReport contains details about a rate.
+// RateInfoReport contains metadata for a single rate.
 // It appears in [CategoryInfoReport].
 type RateInfoReport struct {
 	DisplayName          string                 `json:"displayName"`
