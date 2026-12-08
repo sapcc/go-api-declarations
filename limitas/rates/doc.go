@@ -6,41 +6,57 @@
 //
 // # Endpoint: GET /v2/rates/info
 //
-// Returns information about the cluster's rates, potentially limited to those rates that are accessible within the authenticated scope:
-// A project-scoped token will receive information about all rates available in that project.
-// A domain-scoped token will receive information about all rates available in at least one project of that domain.
-// A cloud-admin token will receive information about all rates.
-// A domain-scoped token can be reduced to the scope of a project by specifying a project_uuid query parameter.
-// A cloud-admin token can be reduced to the scope of a domain or project by specifying a domain_uuid or project_uuid query parameter.
+// Returns information about the cluster's rates.
+// Without a cloud-admin token, the result is limited to those rates that are accessible in projects at or below the authenticated token scope.
+//   - Accepts query parameter options as described by the type [limitas.InfoReportOptions].
 //   - On success, the response body payload will be of type [InfoReport].
 //
 // # Endpoint: GET /v2/rates/cluster
 //
-// Returns the latest state of all dynamic rate data for the whole cluster.
-// This path is only available to users with cloud-admin token.
+// Returns a report with all dynamic rate data for the whole cluster.
+// Requires a cloud-admin token.
+//   - Accepts query parameter options as described by the type [ClusterReportOptions].
 //   - On success, the response body payload will be of type [ClusterGetResponse].
 //
-// # Endpoint: GET /v2/rates/domains(/:domain_uuid)?
+// # Endpoint: GET /v2/rates/domains
 //
-// Returns the latest state of all dynamic rate data for one or many domains.
-// A project-scoped token cannot access this path.
-// A domain-scoped token can only access this path, if its domain_uuid is set in the URL parameter.
-// A cloud-admin token can receive data for requests with and without domain_uuid.
+// Returns a report with all dynamic rate data for all domains.
+// Requires a cloud-admin token.
+//   - Accepts query parameter options as described by the type [DomainReportOptions].
 //   - On success, the response body payload will be of type [DomainGetResponse].
 //
-// # Endpoint: GET /v2/rates/projects(/:project_uuid)?
+// # Endpoint: GET /v2/rates/domains/:domain_uuid
 //
-// Returns the latest state of all dynamic rate data for one or many projects.
-// A project-scoped token can only access this path, if its project_uuid is set in the URL parameter.
-// A domain-scoped token can only access this path, if a project_uuid from its domain is set in the URL parameter or when a domain_uuid query parameter is set.
-// A cloud-admin token can receive data for requests with and without project_uuid/ domain_uuid.
+// Returns a report with all dynamic rate data for the specific domain.
+// Requires a cloud-admin token, or a domain-scoped token for the requested domain.
+//   - Accepts query parameter options as described by the type [DomainReportOptions].
+//   - On success, the response body payload will be of type [DomainGetResponse].
+//
+// # Endpoint: GET /v2/rates/projects
+//
+// Returns a report with all dynamic rate data for all projects.
+// Requires a cloud-admin token, or a domain-scoped token if the request is limited to that domain via query parameter options.
+//   - Accepts query parameter options as described by the type [ProjectReportOptions].
+//   - On success, the response body payload will be of type [ProjectGetResponse].
+//
+// # Endpoint: GET /v2/rates/projects/:project_uuid
+//
+// Returns a report with all dynamic rate data for one project.
+// Requires a project-scoped token for the requested project, or a token of any scope that includes this project.
+//   - Accepts query parameter options as described by the type [ProjectReportOptions].
 //   - On success, the response body payload will be of type [ProjectGetResponse].
 //
 // # Endpoint: PATCH /v2/rates/:service_name/:rate_name/projects/:project_uuid
 //
-// Updates a project's rate limit for a single rate, if permissions allow.
+// Updates rate limit(s) for a single rate within a single project.
+// Requires a project-scoped token for the requested project, or a token of any scope that includes this project.
 //   - The request body payload must be of type [ProjectRatePatchRequest].
 //   - On success, status code 204 (No Content) will be returned.
 //
 // [Limes v2 API]: https://pkg.go.dev/github.com/sapcc/go-api-declarations/limitas
 package ratesv2
+
+import "github.com/sapcc/go-api-declarations/limitas"
+
+// force import to make docstring links work
+var _ = limitas.InfoReportOptions{}

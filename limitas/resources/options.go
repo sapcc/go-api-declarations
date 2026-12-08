@@ -15,19 +15,20 @@ import (
 // It appears in types [ClusterReportOptions], [DomainReportOptions] and [ProjectReportOptions].
 type ReportOptions struct {
 	limitas.GenericReportOptions
-	// ResourceName filters resources by name
+	// If set, report only on rates with this name (in all matching services and categories in which such a rate exists).
 	ResourceName Option[limitas.ResourceName] `q:"resource"`
-	// WithCommitmentStats enriches the response with Committed values
+	// If set, populate Committed/UsageUncommitted/CommittedConfirmedUnutilized fields in the response.
 	WithCommitmentStats bool `q:"with,value:commitmentStats"`
 }
 
 // ClusterReportOptions contains query parameter options for cluster resource reports.
 type ClusterReportOptions struct {
 	ReportOptions
-	// WithTiming enriches the response with ScrapedAt values
-	WithTiming bool `q:"with,value:timing"`
-	// WithSubcapacities enriches the response with Subcapacities values
+
+	// If set, populate Subcapacities fields in the response.
 	WithSubcapacities bool `q:"with,value:subcapacities"`
+	// If set, populate ScrapedAt fields in the response.
+	WithTiming bool `q:"with,value:timing"`
 }
 
 // DomainReportOptions contains query parameter options for domain resource reports.
@@ -38,30 +39,52 @@ type DomainReportOptions struct {
 // ProjectReportOptions contains query parameter options for project resource reports.
 type ProjectReportOptions struct {
 	ReportOptions
-	// WithUserSpecifiedConstraints enriches the response with MaxQuota and ForbidAutogrowth values
-	WithUserSpecifiedConstraints bool `q:"with,value:constraints"`
-	// WithTiming enriches the response with ScrapedAt values which is only allowed for users with certain permissions
-	WithTiming bool `q:"with,value:timing"`
-	// WithSubresources enriches the response with Subresources values which is only allowed for users with certain permissions
-	WithSubresources bool `q:"with,value:subresources"`
-	// WithHistoricalUsage enriches the response with HistoricalUsage values which is only allowed for users with certain permissions
-	WithHistoricalUsage bool `q:"with,value:historicalUsage"`
-	// DomainUUID is a special entity filter which is only allowed for users with certain permissions
+
+	// If set, report only on projects within this domain.
+	// Not allowed when a specific project is requested in the URL path.
 	DomainUUID Option[limitas.DomainUUID] `q:"domainUUID"`
+
+	// If set, populate HistoricalUsage fields in the response.
+	// May require additional permissions.
+	WithHistoricalUsage bool `q:"with,value:historicalUsage"`
+	// If set, populate Subresources fields in the response.
+	// May require additional permissions.
+	WithSubresources bool `q:"with,value:subresources"`
+	// If set, populate ScrapedAt fields in the response.
+	// May require additional permissions.
+	WithTiming bool `q:"with,value:timing"`
+	// If set, populate MaxQuota and ForbidAutogrowth fields in the response.
+	WithUserSpecifiedConstraints bool `q:"with,value:constraints"` // TODO: consistency: either rename the field to WithConstraints or rename the option to `q:"with,value:userSpecifiedConstraints"`
 }
 
-// CommitmentListOptions contains query parameters for GET /v2/commitments.
+// CommitmentListOptions contains query parameter options for GET /v2/commitments.
+//
+// Fields identified as "Scope filter" or "Type filter" follow the following rules:
+//   - With a cloud-admin token, at most one scope filter may be set. If no scope filter is given, at least one type filter must be set.
+//   - With any lesser token, exactly one scope filter must be set, regardless of whether type filters are set.
 type CommitmentListOptions struct {
-	// main filters; at least one of these must be given; the following are not compatible with each other
-	ProjectUUID Option[limitas.ProjectUUID] `q:"projectUUID"` // if given, must be below authenticated scope; if not given, shows all commitments within authenticated scope (except if OnlyPublic = true, see there)
-	OnlyPublic  bool                        `q:"public"`      // list all commitments in all projects that have transfer_status = "public" (for marketplace usecase)
-	DomainUUID  Option[string]              `q:"domainUUID"`  // if given, must be below authenticated scope; if not given, shows all commitments within authenticated scope (except if OnlyPublic = true, see there)
-	// the service/resource related filters are also considered main filters; if category or resource are given, service is mandatory
-	ServiceName  Option[limitas.ServiceName]  `q:"service"`
+	// Scope filter: If set, only list commitments within this project (which the requesting token must have access to).
+	ProjectUUID Option[limitas.ProjectUUID] `q:"projectUUID"`
+	// Scope filter: If set, only list commitments within this domain (which the requesting token must have access to).
+	DomainUUID Option[string] `q:"domainUUID"`
+	// Scope filter: If set, list commitments across all projects that are in [TransferStatusPublic].
+	OnlyPublic bool `q:"public"`
+
+	// Type filter: If set, only list commitments for resources within this service.
+	// Must be given if CategoryName or ResourceName is given below.
+	ServiceName Option[limitas.ServiceName] `q:"service"`
+	// Type filter: If set, only list commitments for resources within this category,
+	// within the service identified by the ServiceName field.
 	CategoryName Option[limitas.CategoryName] `q:"category"`
+	// Type filter: If set, only list commitments for this resource,
+	// within the service identified by the ServiceName field.
 	ResourceName Option[limitas.ResourceName] `q:"resource"`
 
-	// extra filters
-	UpdatedAfter Option[time.Time] `q:"updated_after,format:RFC3339"` // any change on the commitment is considered an update
-	WithObsolete bool              `q:"with,value:obsolete"`          // returns deleted, superseded and expired commitments; only allowed for users with certain permissions
+	// If set, only list commitments that have been changed in any way after the given timestamp.
+	// For incremental updates, fill this field with the highest value of UpdatedAt observed
+	// on a previous commitment list with all other options identical.
+	UpdatedAfter Option[time.Time] `q:"updated_after,format:RFC3339"`
+	// If set, include commitments in obsolete statuses (see documentation on CommitmentStatus enum for details).
+	// May require additional permissions.
+	WithObsolete bool `q:"with,value:obsolete"`
 }

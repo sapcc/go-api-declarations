@@ -6,47 +6,56 @@
 //
 // # Endpoint: GET /v2/resources/info
 //
-// Returns information about the cluster's resources, potentially limited to those resources that are accessible within the authenticated scope:
-// A project-scoped token will receive information about all resources available in that project.
-// A domain-scoped token will receive information about all resources available in at least one project of that domain.
-// A cloud-admin token will receive information about all resources.
-// A domain-scoped token can be reduced to the scope of a project by specifying a project_uuid query parameter.
-// A cloud-admin token can be reduced to the scope of a domain or project by specifying a domain_uuid or project_uuid query parameter.
+// Returns information about the cluster's resources.
+// Without a cloud-admin token, the result is limited to those resources that are accessible in projects at or below the authenticated token scope.
+//   - Accepts query parameter options as described by the type [limitas.InfoReportOptions].
 //   - On success, the response body payload will be of type [InfoReport].
 //
 // # Endpoint: GET /v2/resources/cluster
 //
-// Returns the latest state of all dynamic resource data for the whole cluster.
-// This path is only available to users with cloud-admin token.
+// Returns a report with all dynamic resource data for the whole cluster.
+// Requires a cloud-admin token.
+//   - Accepts query parameter options as described by the type [ClusterReportOptions].
 //   - On success, the response body payload will be of type [ClusterGetResponse].
 //
-// # Endpoint: GET /v2/resources/domains(/:domain_uuid)?
+// # Endpoint: GET /v2/resources/domains
 //
-// Returns the latest state of all dynamic resource data for one or many domains.
-// A project-scoped token cannot access this path.
-// A domain-scoped token can only access this path, if its domain_uuid is set in the URL parameter.
-// A cloud-admin token can receive data for requests with and without domain_uuid.
+// Returns a report with all dynamic resource data for all domains.
+// Requires a cloud-admin token.
+//   - Accepts query parameter options as described by the type [DomainReportOptions].
 //   - On success, the response body payload will be of type [DomainGetResponse].
 //
-// # Endpoint: GET /v2/resources/projects(/:project_uuid)?
+// # Endpoint: GET /v2/resources/domains/:domain_uuid
 //
-// Returns the latest state of all dynamic resource data for one or many projects.
-// A project-scoped token can only access this path, if its project_uuid is set in the URL parameter.
-// A domain-scoped token can only access this path, if a project_uuid from its domain is set in the URL parameter or when a domain_uuid query parameter is set.
-// A cloud-admin token can receive data for requests with and without project_uuid/ domain_uuid.
+// Returns a report with all dynamic resource data for the specific domain.
+// Requires a cloud-admin token, or a domain-scoped token for the requested domain.
+//   - Accepts query parameter options as described by the type [DomainReportOptions].
+//   - On success, the response body payload will be of type [DomainGetResponse].
+//
+// # Endpoint: GET /v2/resources/projects
+//
+// Returns a report with all dynamic resource data for all projects.
+// Requires a cloud-admin token, or a domain-scoped token if the request is limited to that domain via query parameter options.
+//   - Accepts query parameter options as described by the type [ProjectReportOptions].
+//   - On success, the response body payload will be of type [ProjectGetResponse].
+//
+// # Endpoint: GET /v2/resources/projects/:project_uuid
+//
+// Returns a report with all dynamic resource data for one project.
+// Requires a project-scoped token for the requested project, or a token of any scope that includes this project.
+//   - Accepts query parameter options as described by the type [ProjectReportOptions].
 //   - On success, the response body payload will be of type [ProjectGetResponse].
 //
 // # Endpoint: PATCH /v2/resources/:service_name/:resource_name/projects/:project_uuid
 //
-// Updates the user-specified resource values for a project, if permissions allow.
-// A project-scoped token can only access this path, if its project_uuid is set in the URL parameter - but the max_quota parameter is unavailable.
-// A domain-scoped token can only access this path, if a project_uuid from its domain is set in the URL parameter - with max_quota allowed.
-// A cloud-admin token can always access this path.
+// Updates user-specified constraints for a single resource within a single project.
+// Requires a project-scoped token for the requested project, or a token of any scope that includes this project.
 //   - The request body payload must be of type [ProjectResourcePatchRequest].
 //   - On success, status code 204 (No Content) will be returned.
 //
 // # Endpoint: GET /v2/resources/availability
 //
+// TODO: StefanM has reviewed until this point
 // Returns information about the cluster-wide capacities available to be consumed by resource and availability zone.
 // Available capacity is defined as capacity minus allocation, where allocation is the sum of all usages plus unused committed capacity.
 // The report will clamp the available capacity at 0, even when there is a reporting mismatch and allocation exceeds capacity.

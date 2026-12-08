@@ -96,7 +96,7 @@
 // The structure of the payload must conform to how the referenced Go type would be serialized by the Go standard library's "encoding/json" package. (TODO: specify encoding/json/v2 instead?)
 // Specifically, omitting a field in a request type will use the [zero value] for that field, which will result in status 400 (Bad Request) for all fields not marked as omitempty or omitzero.
 //
-// The documentation for an endpoint may refer to a Go type that encodes acceptable query options.
+// The documentation for an endpoint may refer to a Go type that encodes acceptable query parameter options.
 // In all such cases, Limes will parse the query part of the request URL into that type using [opts.ParseQueryString], following the rules documented there.
 // When initiating a request, clients may generate suitable query strings using [opts.BuildQueryString].
 //

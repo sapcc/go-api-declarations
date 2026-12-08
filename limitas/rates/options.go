@@ -13,7 +13,7 @@ import (
 // It appears in type [ClusterReportOptions], [DomainReportOptions] and [ProjectReportOptions].
 type ReportOptions struct {
 	limitas.GenericReportOptions
-	// RateName filters rates by name
+	// If set, report only on rates with this name (in all matching services and categories in which such a rate exists).
 	RateName Option[limitas.RateName] `q:"rate"`
 }
 
@@ -30,8 +30,12 @@ type DomainReportOptions struct {
 // ProjectReportOptions contains query parameter options for project rate reports.
 type ProjectReportOptions struct {
 	ReportOptions
-	// WithTiming enriches the response with ScrapedAt values which is only allowed for users with certain permissions
-	WithTiming bool `q:"with,value:timing"`
-	// DomainUUID is a special entity filter which is only allowed for users with certain permissions
+
+	// If set, report only on projects within this domain.
+	// Not allowed when a specific project is requested in the URL path.
 	DomainUUID Option[limitas.DomainUUID] `q:"domainUUID"`
+
+	// If set, populate ScrapedAt fields in the response.
+	// May require additional permissions.
+	WithTiming bool `q:"with,value:timing"`
 }
