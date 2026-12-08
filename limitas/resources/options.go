@@ -83,7 +83,7 @@ type CommitmentListOptions struct {
 	// If set, only list commitments that have been changed in any way after the given timestamp.
 	// For incremental updates, fill this field with the highest value of UpdatedAt observed
 	// on a previous commitment list with all other options identical.
-	UpdatedAfter Option[time.Time] `q:"updated_after,format:RFC3339"`
+	UpdatedAfter Option[time.Time] `q:"updatedAfter,format:RFC3339"`
 	// If set, include commitments in obsolete statuses (see documentation on CommitmentStatus enum for details).
 	// May require additional permissions.
 	WithObsolete bool `q:"with,value:obsolete"`
