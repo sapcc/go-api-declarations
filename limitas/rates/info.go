@@ -29,7 +29,6 @@ type AreaInfoReport struct {
 // (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [AreaInfoReport].
 type ServiceInfoReport struct {
-	Version     int64                                       `json:"version"`
 	DisplayName string                                      `json:"displayName"`
 	Categories  map[limitas.CategoryName]CategoryInfoReport `json:"categories"`
 }
