@@ -14,7 +14,7 @@ import (
 // (that the requester's token has access to, and which are not excluded by requested filters).
 type InfoReport struct {
 	// All AZs known to Limes (excluding pseudo-AZs like "any").
-	AllAZs []limitas.AvailabilityZone          `json:"allAZs"` // TODO: rename this to "allAvailabilityZones" for compatibility with "availabilityZones" in resource/rate-level reports? or alternatively, rename those to "azs"? (ugh)
+	AllAZs []limitas.AvailabilityZone          `json:"allAZs"` // TODO: rename this to "allAvailabilityZones" for compatibility with "availabilityZones" in resource/rate-level reports? or alternatively, rename those to "AZs" or "azs"? (ugh) -> decision: "azs"
 	Areas  map[limitas.AreaName]AreaInfoReport `json:"areas"`
 }
 
@@ -30,8 +30,6 @@ type AreaInfoReport struct {
 // (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [AreaInfoReport].
 type ServiceInfoReport struct {
-	// TODO: what is the use exposing LIQUID service versions here? there is currently nothing that allows clients to make use of this
-	Version     int64                                       `json:"version"`
 	DisplayName string                                      `json:"displayName"`
 	Categories  map[limitas.CategoryName]CategoryInfoReport `json:"categories"`
 }
@@ -47,21 +45,20 @@ type CategoryInfoReport struct {
 // ResourceInfoReport contains metadata for a single resource.
 // It appears in [CategoryInfoReport].
 type ResourceInfoReport struct {
-	DisplayName                 string                          `json:"displayName"`
-	Unit                        limitas.Unit                    `json:"unit,omitzero"`
-	Topology                    limitas.Topology                `json:"topology"`
-	HasCapacity                 bool                            `json:"hasCapacity"`
-	HasQuota                    bool                            `json:"hasQuota"`
-	CommitmentConfig            Option[CommitmentConfiguration] `json:"commitmentConfig,omitzero"`
-	CommitmentConversionTargets []CommitmentConversionTarget    `json:"commitmentConversionTargets,omitempty"` // may only be filled, when CommitmentConfig.IsSome()
+	DisplayName               string                          `json:"displayName"`
+	Unit                      limitas.Unit                    `json:"unit,omitzero"`
+	Topology                  limitas.Topology                `json:"topology"`
+	HasQuota                  bool                            `json:"hasQuota"`
+	CommitmentConfig          Option[CommitmentConfiguration] `json:"commitmentConfig,omitzero"`
+	CommitmentConversionRules []CommitmentConversionRule      `json:"commitmentConversionRules,omitempty"` // may only be filled, when CommitmentConfig.IsSome()
 }
 
-// CommitmentConversionTarget is the API representation of a target of a commitment conversion on this specific resource.
+// CommitmentConversionRule is the API representation of a target of a commitment conversion on this specific resource.
 // The conversion rate is represented as an integer fraction:
 // For example, "FromAmount = 2" of the source resource and "ToAmount = 3" of the target resource corresponds to a 2:3 conversion rate.
 // It appears in [ResourceInfoReport].
 // TODO: docstring not reviewed yet
-type CommitmentConversionTarget struct { // TODO: "target" is a weird name, conversions _have_ a target instead of being one; suggestion: reuse the name "conversion rule" from the config
+type CommitmentConversionRule struct { // TODO: "target" is a weird name, conversions _have_ a target instead of being one; suggestion: reuse the name "conversion rule" from the config
 	FromAmount         uint64               `json:"from"`
 	ToAmount           uint64               `json:"to"`
 	TargetServiceName  limitas.ServiceName  `json:"targetService"`

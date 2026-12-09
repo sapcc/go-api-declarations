@@ -54,7 +54,7 @@ type ProjectReportOptions struct {
 	// May require additional permissions.
 	WithTiming bool `q:"with,value:timing"`
 	// If set, populate MaxQuota and ForbidAutogrowth fields in the response.
-	WithUserSpecifiedConstraints bool `q:"with,value:constraints"` // TODO: consistency: either rename the field to WithConstraints or rename the option to `q:"with,value:userSpecifiedConstraints"`
+	WithConstraints bool `q:"with,value:constraints"`
 }
 
 // CommitmentListOptions contains query parameter options for GET /v2/commitments.

@@ -30,7 +30,6 @@ type ProjectsByDomainReport struct {
 // (that the requester's token has access to, and which are not excluded by requested filters).
 // It appears in [ProjectGetResponse].
 type ProjectReport struct {
-	// TODO: ProjectMetadata.Domain is duplicated across all projects of the same domain
 	limitas.ProjectMetadata
 	Areas map[limitas.AreaName]ProjectAreaReport `json:"areas"`
 }
@@ -91,16 +90,16 @@ type ProjectAvailabilityZoneReport struct {
 	// HistoricalUsage are the statistics on which the automatic quota distribution is based on.
 	// It is only returned when automatic quota distribution is configured for this resource.
 	// It is only returned when the respective query option with=historical_usage is set.
-	HistoricalUsage Option[ProjectHistoricalReport] `json:"historicalUsage,omitzero"`
+	HistoricalUsage Option[HistoricalUsage] `json:"historicalUsage,omitzero"`
 	// Subresources is formatted as json.RawMessage for convenience for reading from the database.
 	// The content will be a marshalled []liquid.Subresource.
 	// It is only returned when the respective query option with=subresources is set.
 	Subresources json.RawMessage `json:"subresources,omitempty"`
 }
 
-// ProjectHistoricalReport contains historical summed data for an availability zone.
+// HistoricalUsage contains historical summed data for an availability zone.
 // It appears in [ProjectAvailabilityZoneReport].
-type ProjectHistoricalReport struct { // TODO: remove reference to "project" from name? there is nothing inherently project-level about this
+type HistoricalUsage struct {
 	MinUsage uint64         `json:"minUsage"`
 	MaxUsage uint64         `json:"maxUsage"`
 	Duration limitas.Window `json:"duration"`

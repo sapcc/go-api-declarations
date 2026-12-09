@@ -64,8 +64,7 @@ func FromRFC3339EncodedTime(t RFC3339EncodedTime) time.Time {
 // [Option]: https://pkg.go.dev/go.xyrillian.de/gg/option#Option
 type Uint64OrNegativeOne Option[uint64]
 
-// TODO: spelling out the semantics in the docstring shows that this type is somewhat ugly, esp. the semantic difference for null/None between reading and writing
-// TODO: this type is a newtype, but RFC3339EncodedTime is a struct type with embedded field; decide on one or the other for both
+// TODO: spelling out the semantics in the docstring shows that this type is somewhat ugly, esp. the semantic difference for null/None between reading and writing -> change internal structure from Option[uint64] to explicit struct to reduce confusion
 
 // UnmarshalJSONFrom implements the [json.UnmarshalerFrom] interface.
 func (t *Uint64OrNegativeOne) UnmarshalJSONFrom(dec *jsontext.Decoder) error {

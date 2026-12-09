@@ -69,9 +69,6 @@ type ClusterAvailabilityZoneReport struct {
 	Capacity uint64 `json:"capacity"`
 	// RawCapacity is what the service reports as capacity for this resource.
 	RawCapacity uint64 `json:"rawCapacity"`
-	// OverallUsage is what the service reports as overall usage, including usages that cannot be attributed to
-	// OpenStack-projects (like management workload). This is only shown if the backend does report this figure.
-	OverallUsage Option[uint64] `json:"overallUsage,omitzero"` // TODO: I vaguely remember that we wanted to get rid of this
 	// Usage is the sum of the usages across all projects as reported by the service.
 	Usage uint64 `json:"usage"`
 	// Committed is the sum of committed amounts across all projects grouped by their Status and then CommitmentDuration.
