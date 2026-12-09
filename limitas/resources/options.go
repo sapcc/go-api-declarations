@@ -57,7 +57,7 @@ type ProjectReportOptions struct {
 	WithConstraints bool `q:"with,value:constraints"`
 }
 
-// CommitmentListOptions contains query parameter options for GET /v2/commitments.
+// CommitmentListOptions contains query parameter options for GET /v2/resources/commitments.
 //
 // Fields identified as "Scope filter" or "Type filter" follow the following rules:
 //   - With a cloud-admin token, at most one scope filter may be set. If no scope filter is given, at least one type filter must be set.
@@ -80,10 +80,10 @@ type CommitmentListOptions struct {
 	// within the service identified by the ServiceName field.
 	ResourceName Option[limitas.ResourceName] `q:"resource"`
 
-	// If set, only list commitments that have been changed in any way after the given timestamp.
+	// If set, only list commitments that have been changed in any way at or after the given timestamp.
 	// For incremental updates, fill this field with the highest value of UpdatedAt observed
 	// on a previous commitment list with all other options identical.
-	UpdatedAfter Option[time.Time] `q:"updatedAfter,format:RFC3339"`
+	UpdatedAtOrAfter Option[time.Time] `q:"updatedAtOrAfter,format:RFC3339"`
 	// If set, include commitments in obsolete statuses (see documentation on CommitmentStatus enum for details).
 	// May require additional permissions.
 	WithObsolete bool `q:"with,value:obsolete"`

@@ -25,7 +25,7 @@
 //   - Accepts query parameter options as described by the type [DomainReportOptions].
 //   - On success, the response body payload will be of type [DomainGetResponse].
 //
-// # Endpoint: GET /v2/resources/domains/:domain_uuid
+// # Endpoint: GET /v2/resources/domains/:domain_uuid // TODO: camelCase for all URL path parameters
 //
 // Returns a report with all dynamic resource data for the specific domain.
 // Requires a cloud-admin token, or a domain-scoped token for the requested domain.

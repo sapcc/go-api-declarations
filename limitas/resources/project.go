@@ -82,14 +82,14 @@ type ProjectAvailabilityZoneReport struct {
 	Quota Option[uint64] `json:"quota,omitzero"`
 	// Committed is the sum of committed amounts grouped by their Status and then CommitmentDuration.
 	// It is populated sparsely, so that only status and durations which exist will appear.
-	// It is only returned when the respective query option with=commitment_stats is set.
+	// It is only returned when the respective query option with=commitmentStats is set.
 	Committed map[CommitmentStatus]map[CommitmentDuration]uint64 `json:"committed,omitempty"`
 	// PhysicalUsage is usage of physical hardware resources which results from the Usage.
 	// It is only returned when the service reports it.
 	PhysicalUsage Option[uint64] `json:"physicalUsage,omitzero"`
 	// HistoricalUsage are the statistics on which the automatic quota distribution is based on.
 	// It is only returned when automatic quota distribution is configured for this resource.
-	// It is only returned when the respective query option with=historical_usage is set.
+	// It is only returned when the respective query option with=historicalUsage is set.
 	HistoricalUsage Option[HistoricalUsage] `json:"historicalUsage,omitzero"`
 	// Subresources is formatted as json.RawMessage for convenience for reading from the database.
 	// The content will be a marshalled []liquid.Subresource.

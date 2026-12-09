@@ -64,17 +64,17 @@ type DomainAvailabilityZoneReport struct {
 	// Committed is the sum of committed amounts across projects in this domain grouped by their Status and then CommitmentDuration.
 	// It is populated sparsely, so that only status and durations which exist will appear.
 	// It is only returned when the resource supports commitments.
-	// It is only returned when the respective query option with=commitment_stats is set.
+	// It is only returned when the respective query option with=commitmentStats is set.
 	Committed map[CommitmentStatus]map[CommitmentDuration]uint64 `json:"committed,omitempty"`
-	// CommittedConfirmedUnutilized is the sum of CommittedConfirmed - Usage for each project in this domain.
+	// CommittedConfirmedUnutilized is the sum of max(0, CommittedConfirmed - Usage) for each project in this domain.
 	// If computed as sum of CommittedConfirmed - sum of Usage, the result is semantically wrong (commitments cannot cover other projects).
 	// It is only returned when the resource supports commitments.
-	// It is only returned when the respective query option with=commitment_stats is set.
+	// It is only returned when the respective query option with=commitmentStats is set.
 	CommittedConfirmedUnutilized Option[uint64] `json:"committedConfirmedUnutilized,omitzero"`
-	// UsageUncommitted can also be derived as sum of Usage - (Committed.Values().Sum() - CommittedConfirmedUnutilized).
+	// UsageUncommitted can also be derived as sum of max(0, Usage - (Committed.Values().Sum() - CommittedConfirmedUnutilized)).
 	// so this is only reported for convenience purposes.
 	// It is only returned when the resource supports commitments.
-	// It is only returned when the respective query option with=commitment_stats is set.
+	// It is only returned when the respective query option with=commitmentStats is set.
 	UsageUncommitted Option[uint64] `json:"usageUncommitted,omitzero"`
 	// PhysicalUsage is collected per project and then summed, same as Usage.
 	PhysicalUsage Option[uint64] `json:"physicalUsage,omitzero"`

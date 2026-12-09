@@ -86,6 +86,6 @@ type ProjectRatePatchRequest struct {
 // ProjectAvailabilityZonePatchRequest is a request to change rate limits for a specific rate and AZ.
 // It appears in [ProjectRatePatchRequest].
 type ProjectAvailabilityZonePatchRequest struct {
-	Limit  Option[limitas.Uint64OrNegativeOne] `json:"limit"`           // -1 means infinite (remove the Limit)
+	Limit  Option[limitas.Uint64OrNegativeOne] `json:"limit,omitzero"`  // -1 means infinite (remove the Limit)
 	Window Option[limitas.Window]              `json:"window,omitzero"` // has to be Some() when Limit.IsSome() and value != -1
 }

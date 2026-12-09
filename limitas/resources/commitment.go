@@ -9,7 +9,7 @@ import (
 	"github.com/sapcc/go-api-declarations/limitas"
 )
 
-// CommitmentList is the response payload format for GET /v2/commitments and POST /v2/commitments/:uuid/split.
+// CommitmentList is the response payload format for GET /v2/resources/commitments and POST /v2/resources/commitments/:uuid/split.
 type CommitmentList struct {
 	Commitments []Commitment `json:"commitments"`
 }
@@ -79,39 +79,39 @@ type CommitmentRequest struct {
 	//   - [CommitmentStatusPending]
 	//   - [CommitmentStatusConfirmed]
 	Status CommitmentStatus `json:"status"`
-	// ConfirmBy must be set for statuses "planned" and "guaranteed", and may not be set otherwise.
+	// ConfirmBy must be set for status "planned", and may not be set otherwise.
 	// Commitments created in status "pending" will have a ConfirmBy value equal to the current time.
 	ConfirmBy Option[limitas.RFC3339EncodedTime] `json:"confirmBy,omitzero"`
 	// NotifyOnConfirm may not be set for commitments that are created in status "confirmed".
 	NotifyOnConfirm bool `json:"notifyOnConfirm,omitempty"`
 }
 
-// CommitmentPatchRequest is the request payload format for PATCH /v2/commitments/:uuid.
+// CommitmentPatchRequest is the request payload format for PATCH /v2/resources/commitments/:uuid.
 // The current implementation will reject requests where more than one field is set at once.
 type CommitmentPatchRequest struct {
 	TransferStatus Option[CommitmentTransferStatus] `json:"transferStatus,omitzero"`
 	Duration       Option[CommitmentDuration]       `json:"duration,omitzero"` // may only be used to increase duration, not decrease it
 }
 
-// CommitmentSplitRequest is the request payload format for POST /v2/commitments/:uuid/split.
+// CommitmentSplitRequest is the request payload format for POST /v2/resources/commitments/:uuid/split.
 type CommitmentSplitRequest struct {
 	Amounts []uint64 `json:"amounts"` // must sum to the amount of the existing commitment
 }
 
-// CommitmentMergeRequest is the request payload format for POST /v2/commitments/merge.
+// CommitmentMergeRequest is the request payload format for POST /v2/resources/commitments/merge.
 //
 // All referenced commitments must belong to the same project, resource and availability zone.
 type CommitmentMergeRequest struct {
 	CommitmentUUIDs []CommitmentUUID `json:"commitmentUUIDs"`
 }
 
-// CommitmentRenewRequest is the request payload format for POST /v2/commitments/:uuid/renew.
+// CommitmentRenewRequest is the request payload format for POST /v2/resources/commitments/:uuid/renew.
 type CommitmentRenewRequest struct {
 	Duration        CommitmentDuration `json:"duration"`
 	NotifyOnConfirm bool               `json:"notifyOnConfirm,omitempty"`
 }
 
-// CommitmentReceiveRequest is the request payload format for POST /v2/commitments/:uuid/receive.
+// CommitmentReceiveRequest is the request payload format for POST /v2/resources/commitments/:uuid/receive.
 type CommitmentReceiveRequest struct {
 	// The requester must have permission to create commitments in the target project.
 	TargetProjectUUID limitas.ProjectUUID `json:"targetProjectUUID"`
@@ -125,7 +125,7 @@ type CommitmentReceiveRequest struct {
 	Amount Option[uint64] `json:"amount,omitzero"`
 }
 
-// CommitmentConvertRequest is the request payload format for POST /v2/commitments/:uuid/convert.
+// CommitmentConvertRequest is the request payload format for POST /v2/resources/commitments/:uuid/convert.
 type CommitmentConvertRequest struct {
 	TargetServiceName  limitas.ServiceName  `json:"targetService"`
 	TargetResourceName limitas.ResourceName `json:"targetResource"`
