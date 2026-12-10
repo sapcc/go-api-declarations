@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"go.xyrillian.de/gg/assert"
-	. "go.xyrillian.de/gg/option"
 )
 
 func TestMarshalRFC3339Time(t *testing.T) {
@@ -35,14 +34,14 @@ func TestUnmarshalRFC3339Time(t *testing.T) {
 }
 
 func TestMarshalUint64OrNegativeOne(t *testing.T) {
-	u := Uint64OrNegativeOne(Some(uint64(12345)))
+	u := Uint64OrNegativeOne{Value: 12345}
 
 	buf, err := json.Marshal(u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
 	if assert.ErrEqual(t, err, nil) {
 		assert.Equal(t, string(buf), `12345`)
 	}
 
-	u = Uint64OrNegativeOne(None[uint64]())
+	u = Uint64OrNegativeOne{IsInfinite: true}
 
 	buf, err = json.Marshal(u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
 	if assert.ErrEqual(t, err, nil) {
@@ -56,25 +55,31 @@ func TestUnmarshalUint64OrNegativeOne(t *testing.T) {
 	input := "12345"
 	err := json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
 	if assert.ErrEqual(t, err, nil) {
-		assert.Equal(t, u.AsOption(), Some[uint64](12345))
+		assert.Equal(t, u, Uint64OrNegativeOne{Value: 12345})
 	}
 
 	input = strconv.FormatUint(math.MaxUint64, 10)
 	err = json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
 	if assert.ErrEqual(t, err, nil) {
-		assert.Equal(t, u.AsOption(), Some[uint64](math.MaxUint64))
+		assert.Equal(t, u, Uint64OrNegativeOne{Value: math.MaxUint64})
 	}
 
 	input = "-1"
 	err = json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
 	if assert.ErrEqual(t, err, nil) {
-		assert.Equal(t, u.AsOption(), None[uint64]())
+		assert.Equal(t, u, Uint64OrNegativeOne{IsInfinite: true})
 	}
 
 	input = "0"
 	err = json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
 	if assert.ErrEqual(t, err, nil) {
-		assert.Equal(t, u.AsOption(), Some[uint64](0))
+		assert.Equal(t, u, Uint64OrNegativeOne{Value: 0})
+	}
+
+	input = "-0"
+	err = json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
+	if assert.ErrEqual(t, err, nil) {
+		assert.Equal(t, u, Uint64OrNegativeOne{Value: 0})
 	}
 
 	input = "-1234"
