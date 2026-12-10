@@ -52,9 +52,9 @@ type ClusterCategoryReport struct {
 // ClusterRateReport contains cluster-wide dynamic rate data for a single rate.
 // It appears in [ClusterCategoryReport].
 //
-// The set of keys in the AvailabilityZones field depends on the rate's topology, as described in the documentation for type [Topology].
+// The set of keys in the AZs field depends on the rate's topology, as described in the documentation for type [Topology].
 type ClusterRateReport struct {
-	AvailabilityZones map[limitas.AvailabilityZone]ClusterAvailabilityZoneReport `json:"availabilityZones"`
+	AZs map[limitas.AvailabilityZone]ClusterAvailabilityZoneReport `json:"azs"`
 }
 
 // ClusterAvailabilityZoneReport contains cluster-wide dynamic rate data for a single rate in a single availability zone.

@@ -62,9 +62,9 @@ type ProjectCategoryReport struct {
 // ProjectRateReport contains project-wide dynamic rate data for a single rate.
 // It appears in [ProjectCategoryReport].
 //
-// The set of keys in the AvailabilityZones field depends on the rate's topology, as described in the documentation for type [Topology].
+// The set of keys in the AZs field depends on the rate's topology, as described in the documentation for type [Topology].
 type ProjectRateReport struct {
-	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZoneReport `json:"availabilityZones"`
+	AZs map[limitas.AvailabilityZone]ProjectAvailabilityZoneReport `json:"azs"`
 }
 
 // ProjectAvailabilityZoneReport contains project-wide dynamic rate data for a single rate in a single availability zone.
@@ -80,7 +80,7 @@ type ProjectAvailabilityZoneReport struct {
 
 // ProjectRatePatchRequest is the request payload format for PATCH /v2/rates/:service_name/:rate_name/projects/:project_uuid.
 type ProjectRatePatchRequest struct {
-	AvailabilityZones map[limitas.AvailabilityZone]ProjectAvailabilityZonePatchRequest `json:"availabilityZones"`
+	AZs map[limitas.AvailabilityZone]ProjectAvailabilityZonePatchRequest `json:"azs"`
 }
 
 // ProjectAvailabilityZonePatchRequest is a request to change rate limits for a specific rate and AZ.

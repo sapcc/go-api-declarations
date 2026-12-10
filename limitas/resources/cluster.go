@@ -56,9 +56,9 @@ type ClusterCategoryReport struct {
 // ClusterResourceReport contains cluster-wide dynamic resource data for a single resource.
 // It appears in [ClusterCategoryReport].
 //
-// The set of keys in the AvailabilityZones field depends on the resource's topology, as described in the documentation for type [Topology].
+// The set of keys in the AZs field depends on the resource's topology, as described in the documentation for type [Topology].
 type ClusterResourceReport struct {
-	AvailabilityZones map[limitas.AvailabilityZone]ClusterAvailabilityZoneReport `json:"availabilityZones"`
+	AZs map[limitas.AvailabilityZone]ClusterAvailabilityZoneReport `json:"azs"`
 }
 
 // ClusterAvailabilityZoneReport contains cluster-wide dynamic resource data for a single resource in a single availability zone.

@@ -14,7 +14,7 @@ import (
 // (that the requester's token has access to, and which are not excluded by requested filters).
 type InfoReport struct {
 	// All AZs known to Limes (excluding pseudo-AZs like "any").
-	AllAZs []limitas.AvailabilityZone          `json:"allAZs"` // TODO: rename this to "allAvailabilityZones" for compatibility with "availabilityZones" in resource/rate-level reports? or alternatively, rename those to "AZs" or "azs"? (ugh) -> decision: "azs"
+	AllAZs []limitas.AvailabilityZone          `json:"allAZs"`
 	Areas  map[limitas.AreaName]AreaInfoReport `json:"areas"`
 }
 

@@ -38,9 +38,9 @@ type CategoryAvailabilityReport struct {
 // ResourceAvailabilityReport contains availability data for a single resource.
 // It appears in [CategoryAvailabilityReport].
 //
-// The set of keys in the AvailabilityZones field depends on the resource's topology, as described in the documentation for type [Topology].
+// The set of keys in the AZs field depends on the resource's topology, as described in the documentation for type [Topology].
 type ResourceAvailabilityReport struct {
-	AvailabilityZones map[limitas.AvailabilityZone]AZResourceAvailabilityReport `json:"availabilityZones"`
+	AZs map[limitas.AvailabilityZone]AZResourceAvailabilityReport `json:"azs"`
 }
 
 // AZResourceAvailabilityReport contains availability data for a single resource in a single availability zone.

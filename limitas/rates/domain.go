@@ -53,9 +53,9 @@ type DomainCategoryReport struct {
 // DomainRateReport contains domain-wide dynamic rate data for a single rate.
 // It appears in [DomainCategoryReport].
 //
-// The set of keys in the AvailabilityZones field depends on the rate's topology, as described in the documentation for type [Topology].
+// The set of keys in the AZs field depends on the rate's topology, as described in the documentation for type [Topology].
 type DomainRateReport struct {
-	AvailabilityZones map[limitas.AvailabilityZone]DomainAvailabilityZoneReport `json:"availabilityZones"`
+	AZs map[limitas.AvailabilityZone]DomainAvailabilityZoneReport `json:"azs"`
 }
 
 // DomainAvailabilityZoneReport contains domain-wide dynamic rate data for a single rate in a single availability zone.
