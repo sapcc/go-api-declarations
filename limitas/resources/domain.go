@@ -53,12 +53,12 @@ type DomainCategoryReport struct {
 //
 // The set of keys in the AZs field depends on the resource's topology, as described in the documentation for type [Topology].
 type DomainResourceReport struct {
-	AZs map[limitas.AvailabilityZone]DomainAvailabilityZoneReport `json:"azs"`
+	AZs map[limitas.AvailabilityZone]DomainAZReport `json:"azs"`
 }
 
-// DomainAvailabilityZoneReport contains domain-wide dynamic resource data for a single resource in a single availability zone.
+// DomainAZReport contains domain-wide dynamic resource data for a single resource in a single availability zone.
 // It appears in [DomainResourceReport].
-type DomainAvailabilityZoneReport struct {
+type DomainAZReport struct {
 	// Usage is the sum of the usages across projects in this domain as reported by the service.
 	Usage uint64 `json:"usage"`
 	// Committed is the sum of committed amounts across projects in this domain grouped by their Status and then CommitmentDuration.

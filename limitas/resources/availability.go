@@ -40,12 +40,12 @@ type CategoryAvailabilityReport struct {
 //
 // The set of keys in the AZs field depends on the resource's topology, as described in the documentation for type [Topology].
 type ResourceAvailabilityReport struct {
-	AZs map[limitas.AvailabilityZone]AZResourceAvailabilityReport `json:"azs"`
+	AZs map[limitas.AvailabilityZone]AZAvailabilityReport `json:"azs"`
 }
 
-// AZResourceAvailabilityReport contains availability data for a single resource in a single availability zone.
+// AZAvailabilityReport contains availability data for a single resource in a single availability zone.
 // It appears in [ResourceAvailabilityReport].
-type AZResourceAvailabilityReport struct { // TODO: inconsistency, other AZ-resource-level reports are called `{Cluster,Domain,Project}AvailabilityZoneReport`, but I realize that `AvailabilityAvailabilityZoneReport` is a bad idea :); suggestion: rename this endpoint from .../availability to .../allocation and call it "allocation report" -> no on "allocation report" because it shows the opposite of allocation only (and intentionally so) -> rename to AZAvailabilityReport, also change all other AZ-level reports (e.g. ClusterAvailabilityZoneReport -> ClusterAZReport) for consistency
+type AZAvailabilityReport struct {
 	// How much free capacity is available to be consumed in the whole cluster
 	// (that is, not used or covered by a commitment yet).
 	AvailableCapacity uint64 `json:"available"`

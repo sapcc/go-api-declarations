@@ -58,12 +58,12 @@ type ClusterCategoryReport struct {
 //
 // The set of keys in the AZs field depends on the resource's topology, as described in the documentation for type [Topology].
 type ClusterResourceReport struct {
-	AZs map[limitas.AvailabilityZone]ClusterAvailabilityZoneReport `json:"azs"`
+	AZs map[limitas.AvailabilityZone]ClusterAZReport `json:"azs"`
 }
 
-// ClusterAvailabilityZoneReport contains cluster-wide dynamic resource data for a single resource in a single availability zone.
+// ClusterAZReport contains cluster-wide dynamic resource data for a single resource in a single availability zone.
 // It appears in [ClusterResourceReport].
-type ClusterAvailabilityZoneReport struct {
+type ClusterAZReport struct {
 	// Capacity is what Limes considers the usable amount of this resource.
 	// It is calculated as RawCapacity*OvercommitFactor, where OvercommitFactor=1 when not configured.
 	Capacity uint64 `json:"capacity"`

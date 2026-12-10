@@ -64,16 +64,16 @@ type ProjectCategoryReport struct {
 //
 // The set of keys in the AZs field depends on the resource's topology, as described in the documentation for type [Topology].
 type ProjectResourceReport struct {
-	AZs map[limitas.AvailabilityZone]ProjectAvailabilityZoneReport `json:"azs"`
+	AZs map[limitas.AvailabilityZone]ProjectAZReport `json:"azs"`
 	// MaxQuota and ForbidAutogrowth can be set by a project admin.
 	// They are only returned when the respective query option with=constraints is set.
 	MaxQuota         Option[uint64] `json:"maxQuota,omitzero"`
 	ForbidAutogrowth Option[bool]   `json:"forbidAutogrowth,omitzero"`
 }
 
-// ProjectAvailabilityZoneReport contains project-wide dynamic resource data for a single resource in a single availability zone.
+// ProjectAZReport contains project-wide dynamic resource data for a single resource in a single availability zone.
 // It appears in [ProjectResourceReport].
-type ProjectAvailabilityZoneReport struct {
+type ProjectAZReport struct {
 	// Usage is the usage in this project as reported by the service.
 	Usage uint64 `json:"usage"`
 	// Quota is the quota value which was calculated in Limes for this availability zone.
@@ -98,7 +98,7 @@ type ProjectAvailabilityZoneReport struct {
 }
 
 // HistoricalUsage contains historical summed data for an availability zone.
-// It appears in [ProjectAvailabilityZoneReport].
+// It appears in [ProjectAZReport].
 type HistoricalUsage struct {
 	MinUsage uint64         `json:"minUsage"`
 	MaxUsage uint64         `json:"maxUsage"`

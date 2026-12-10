@@ -64,12 +64,12 @@ type ProjectCategoryReport struct {
 //
 // The set of keys in the AZs field depends on the rate's topology, as described in the documentation for type [Topology].
 type ProjectRateReport struct {
-	AZs map[limitas.AvailabilityZone]ProjectAvailabilityZoneReport `json:"azs"`
+	AZs map[limitas.AvailabilityZone]ProjectAZReport `json:"azs"`
 }
 
-// ProjectAvailabilityZoneReport contains project-wide dynamic rate data for a single rate in a single availability zone.
+// ProjectAZReport contains project-wide dynamic rate data for a single rate in a single availability zone.
 // It appears in [ProjectRateReport].
-type ProjectAvailabilityZoneReport struct {
+type ProjectAZReport struct {
 	// If the rate does not report usage, this field will contain None.
 	Usage Option[*big.Int] `json:"usage,omitzero"`
 	// ProjectLimit and ProjectWindow can be set by a project admin.
@@ -80,12 +80,12 @@ type ProjectAvailabilityZoneReport struct {
 
 // ProjectRatePatchRequest is the request payload format for PATCH /v2/rates/:service_name/:rate_name/projects/:project_uuid.
 type ProjectRatePatchRequest struct {
-	AZs map[limitas.AvailabilityZone]ProjectAvailabilityZonePatchRequest `json:"azs"`
+	AZs map[limitas.AvailabilityZone]ProjectAZPatchRequest `json:"azs"`
 }
 
-// ProjectAvailabilityZonePatchRequest is a request to change rate limits for a specific rate and AZ.
+// ProjectAZPatchRequest is a request to change rate limits for a specific rate and AZ.
 // It appears in [ProjectRatePatchRequest].
-type ProjectAvailabilityZonePatchRequest struct {
+type ProjectAZPatchRequest struct {
 	Limit  Option[limitas.Uint64OrNegativeOne] `json:"limit,omitzero"`  // -1 means infinite (remove the Limit)
 	Window Option[limitas.Window]              `json:"window,omitzero"` // has to be Some() when Limit.IsSome() and value != -1
 }
