@@ -109,29 +109,29 @@ func TestCommitmentDurationAsMapKey(t *testing.T) {
 }
 
 func FuzzCommitmentDurationRoundtrip(f *testing.F) {
-	var (
-		interestingUintValues = []uint{
-			0, 1 << 0, 1 << 4, 1 << 8, 1 << 12,
-			1 << 16, 1 << 20, 1 << 24, 1 << 28,
-			1 << 32, 1 << 36, 1 << 40, 1 << 44,
-			1 << 48, 1 << 52, 1 << 56, 1 << 60,
+	interestingUintValues := []uint{
+		// spread out over all orders of magnitude
+		0, 1 << 0, 1 << 7, 1 << 15, 1 << 23, 1 << 31,
+	}
+	if math.MaxUint == math.MaxUint64 {
+		// can only add values above 1<<32-1 when uint is 64 bit wide
+		for _, val := range []uint64{1 << 39, 1 << 47, 1 << 55, 1 << 63} {
+			interestingUintValues = append(interestingUintValues, uint(val))
 		}
-		interestingInt64Values = []int64{
-			0, 1 << 0, 1 << 4, 1 << 8, 1 << 12,
-			1 << 16, 1 << 20, 1 << 24, 1 << 28,
-			1 << 32, 1 << 36, 1 << 40, 1 << 44,
-			1 << 48, 1 << 52, 1 << 56, 1 << 60,
-			-(1 << 0), -(1 << 4), -(1 << 8), -(1 << 12),
-			-(1 << 16), -(1 << 20), -(1 << 24), -(1 << 28),
-			-(1 << 32), -(1 << 36), -(1 << 40), -(1 << 44),
-			-(1 << 48), -(1 << 52), -(1 << 56), -(1 << 60),
+	}
+	interestingInt64Values := []int64{
+		0, 1 << 0, 1 << 7, 1 << 15, 1 << 23, 1 << 31,
+		1 << 39, 1 << 47, 1 << 55, 1 << 62,
+		0, -(1 << 0), -(1 << 7), -(1 << 15), -(1 << 23), -(1 << 31),
+		-(1 << 39), -(1 << 47), -(1 << 55), -(1 << 62),
+	}
+	const second = int64(time.Second)
+	for _, value := range interestingInt64Values {
+		// if the implementation is correct, only integer multiples of a second should be serializable;
+		// add samples of such values derived from the existing inputs (except where multiplication would overflow)
+		if value <= math.MaxInt64/second && value >= math.MinInt64/second {
+			interestingInt64Values = append(interestingInt64Values, value*second)
 		}
-	)
-	if math.MaxUint == math.MaxUint32 {
-		interestingUintValues = append(interestingUintValues,
-			1<<32, 1<<36, 1<<40, 1<<44,
-			1<<48, 1<<52, 1<<56, 1<<60,
-		)
 	}
 
 	for _, years := range interestingUintValues {
