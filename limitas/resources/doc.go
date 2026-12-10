@@ -8,7 +8,7 @@
 //
 // Returns information about the cluster's resources.
 // Without a cloud-admin token, the result is limited to those resources that are accessible in projects at or below the authenticated token scope.
-//   - Accepts query parameter options as described by the type [limitas.InfoReportOptions].
+//   - Accepts query parameter options as described by the type [InfoReportOptions].
 //   - On success, the response body payload will be of type [InfoReport].
 //
 // # Endpoint: GET /v2/resources/cluster

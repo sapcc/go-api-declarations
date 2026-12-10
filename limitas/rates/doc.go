@@ -8,7 +8,7 @@
 //
 // Returns information about the cluster's rates.
 // Without a cloud-admin token, the result is limited to those rates that are accessible in projects at or below the authenticated token scope.
-//   - Accepts query parameter options as described by the type [limitas.InfoReportOptions].
+//   - Accepts query parameter options as described by the type [InfoReportOptions].
 //   - On success, the response body payload will be of type [InfoReport].
 //
 // # Endpoint: GET /v2/rates/cluster
@@ -55,8 +55,3 @@
 //
 // [Limes v2 API]: https://pkg.go.dev/github.com/sapcc/go-api-declarations/limitas
 package ratesv2
-
-import "github.com/sapcc/go-api-declarations/limitas"
-
-// force import to make docstring links work
-var _ = limitas.InfoReportOptions{}
