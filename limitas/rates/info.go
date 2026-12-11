@@ -54,7 +54,7 @@ type RateInfoReport struct {
 	AZs map[limitas.AvailabilityZone]AZInfoReport `json:"azs"`
 }
 
-// RateInfoReport contains metadata for a single rate in a single availability zone.
+// AZInfoReport contains metadata for a single rate in a single availability zone.
 // It appears in [RateInfoReport].
 type AZInfoReport struct {
 	// The default rate limit per project.

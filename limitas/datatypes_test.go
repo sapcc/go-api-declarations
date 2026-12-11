@@ -36,14 +36,14 @@ func TestUnmarshalRFC3339Time(t *testing.T) {
 func TestMarshalUint64OrNegativeOne(t *testing.T) {
 	u := Uint64OrNegativeOne{Value: 12345}
 
-	buf, err := json.Marshal(u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
+	buf, err := json.Marshal(u)
 	if assert.ErrEqual(t, err, nil) {
 		assert.Equal(t, string(buf), `12345`)
 	}
 
 	u = Uint64OrNegativeOne{IsInfinite: true}
 
-	buf, err = json.Marshal(u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
+	buf, err = json.Marshal(u)
 	if assert.ErrEqual(t, err, nil) {
 		assert.Equal(t, string(buf), `-1`)
 	}
@@ -53,44 +53,44 @@ func TestUnmarshalUint64OrNegativeOne(t *testing.T) {
 	var u Uint64OrNegativeOne
 
 	input := "12345"
-	err := json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
+	err := json.Unmarshal([]byte(input), &u)
 	if assert.ErrEqual(t, err, nil) {
 		assert.Equal(t, u, Uint64OrNegativeOne{Value: 12345})
 	}
 
 	input = strconv.FormatUint(math.MaxUint64, 10)
-	err = json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
+	err = json.Unmarshal([]byte(input), &u)
 	if assert.ErrEqual(t, err, nil) {
 		assert.Equal(t, u, Uint64OrNegativeOne{Value: math.MaxUint64})
 	}
 
 	input = "-1"
-	err = json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
+	err = json.Unmarshal([]byte(input), &u)
 	if assert.ErrEqual(t, err, nil) {
 		assert.Equal(t, u, Uint64OrNegativeOne{IsInfinite: true})
 	}
 
 	input = "0"
-	err = json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
+	err = json.Unmarshal([]byte(input), &u)
 	if assert.ErrEqual(t, err, nil) {
 		assert.Equal(t, u, Uint64OrNegativeOne{Value: 0})
 	}
 
 	input = "-0"
-	err = json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
+	err = json.Unmarshal([]byte(input), &u)
 	if assert.ErrEqual(t, err, nil) {
 		assert.Equal(t, u, Uint64OrNegativeOne{Value: 0})
 	}
 
 	input = "-1234"
-	err = json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
+	err = json.Unmarshal([]byte(input), &u)
 	assert.ErrEqual(t, err, `Uint64OrNegativeOne must be >= -1 (was -1234)`)
 
 	input = "null"
-	err = json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
+	err = json.Unmarshal([]byte(input), &u)
 	assert.ErrEqual(t, err, "expected a number token for Uint64OrNegativeOne, but got a null token")
 
 	input = `""`
-	err = json.Unmarshal([]byte(input), &u) //nolint:staticcheck // https://github.com/dominikh/go-tools/issues/1744
+	err = json.Unmarshal([]byte(input), &u)
 	assert.ErrEqual(t, err, "expected a number token for Uint64OrNegativeOne, but got a string token")
 }
