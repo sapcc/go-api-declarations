@@ -59,6 +59,6 @@ type RateInfoReport struct {
 type AZInfoReport struct {
 	// The default rate limit per project.
 	// Omitted if no default rate limit has been configured.
-	ProjectDefaultLimit  uint64                 `json:"projectDefaultLimit,omitempty"`
+	ProjectDefaultLimit  uint64                 `json:"projectDefaultLimit,omitzero"`
 	ProjectDefaultWindow Option[limitas.Window] `json:"projectDefaultWindow,omitzero"`
 }
