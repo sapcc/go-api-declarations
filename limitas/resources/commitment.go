@@ -132,9 +132,9 @@ type CommitmentConvertRequest struct {
 	TargetResourceName limitas.ResourceName `json:"targetResource"`
 }
 
-// CommitmentConfiguration describes how commitments can be created for a given resource.
+// CommitmentCreationRuleset describes how commitments can be created for a given resource.
 // It appears in [ResourceInfoReport], if the respective resource allows creating commitments.
-type CommitmentConfiguration struct { // TODO: this type specifically describes how to _create_ commitments -> suggestion: CommitmentCreationRules
+type CommitmentCreationRuleset struct {
 	// [CommitmentRequest.Duration] must be set to one of these values.
 	Durations []CommitmentDuration `json:"durations"`
 	// If present, [CommitmentRequest.ConfirmBy] must be set to this or any later time.
@@ -155,8 +155,9 @@ type CommitmentConfiguration struct { // TODO: this type specifically describes 
 type CommitmentConversionRule struct {
 	TargetServiceName  limitas.ServiceName  `json:"targetService"`
 	TargetResourceName limitas.ResourceName `json:"targetResource"`
-	// Whether the reverse conversion is forbidden.
-	OneWay bool `json:"oneWay,omitempty"` // TODO: as the phrasing on the docstring indicates, I would find it more natural for this to be reversed; suggestion: "reversible" and no omitempty (always show the flag)
+	// If true, the reverse conversion (from the target resource back to the source resource) is forbidden.
+	// This attribute is only provided for convenience, since the reverse rule appears on the target resource as well (if it exists).
+	Irreversible bool `json:"irreversible,omitempty"`
 
 	FromAmount    uint64 `json:"from"`
 	ToAmount      uint64 `json:"to"`

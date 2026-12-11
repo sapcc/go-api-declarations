@@ -51,8 +51,8 @@ type ResourceInfoReport struct {
 	HasQuota    bool             `json:"hasQuota"`
 
 	// Omitted if the resource does not allow creating commitments.
-	CommitmentConfig Option[CommitmentConfiguration] `json:"commitmentConfig,omitzero"`
+	CommitmentCreationRuleset Option[CommitmentCreationRuleset] `json:"commitmentCreationRuleset,omitzero"`
 
-	// Omitted if CommitmentConfig is None. (TODO: is this true? should/do we allow moving old commitments out even if new commitments are not allowed anymore?)
+	// Omitted if conversions are not allowed for commitments in this resource.
 	CommitmentConversionRules []CommitmentConversionRule `json:"commitmentConversionRules,omitempty"`
 }

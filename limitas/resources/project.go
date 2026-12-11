@@ -71,8 +71,8 @@ type ProjectResourceReport struct {
 	MaxQuota Option[uint64] `json:"maxQuota,omitzero"`
 
 	// If true, automatic quota distribution will never assign more quota than the total amount of all confirmed commitments.
-	// Omitted unless the query option with=constraints is set.
-	ForbidAutogrowth Option[bool] `json:"forbidAutogrowth,omitzero"` // TODO: what is the difference between null and false here?
+	// Omitted unless the query option with=constraints is set. With the option, either true or false will be shown explicitly.
+	ForbidAutogrowth Option[bool] `json:"forbidAutogrowth,omitzero"`
 }
 
 // ProjectAZReport contains project-wide dynamic resource data for a single resource in a single availability zone.
