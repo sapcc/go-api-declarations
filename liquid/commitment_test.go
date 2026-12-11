@@ -328,6 +328,27 @@ func TestCommitmentChangeRequestRequiresConfirmation(t *testing.T) {
 						Commitments: []Commitment{{
 							UUID:      dummyUUID1,
 							OldStatus: Some(status),
+							NewStatus: None[CommitmentStatus](), // old encoding for status "deleted"
+							Amount:    10,
+							ExpiresAt: dummyNow.Add(24 * time.Hour),
+						}},
+					},
+				},
+			},
+		})
+		t.Logf("checking deletion in status %q", status)
+		assert.Equal(t, c.RequiresConfirmation(), false)
+
+		c = makeRequest(map[ProjectUUID]ProjectCommitmentChangeset{
+			"proj-one": {
+				ByResource: map[ResourceName]ResourceCommitmentChangeset{
+					"capacity-dense": {
+						TotalConfirmedBefore: 50 + ifConfirmed(status, 10),
+						TotalConfirmedAfter:  50,
+						Commitments: []Commitment{{
+							UUID:      dummyUUID1,
+							OldStatus: Some(status),
+							NewStatus: Some(CommitmentStatusDeleted), // new encoding for status "deleted"
 							Amount:    10,
 							ExpiresAt: dummyNow.Add(24 * time.Hour),
 						}},
