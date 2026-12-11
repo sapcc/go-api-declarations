@@ -133,5 +133,3 @@ var (
 	_ = opts.BuildQueryString
 	_ = json.RejectUnknownMembers
 )
-
-// TODO: general reminder, docstrings for report structs and their contents not reviewed yet (except for the generic Area-Service-Category-Resource/Rate structure levels)
