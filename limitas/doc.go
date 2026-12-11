@@ -94,6 +94,7 @@
 //
 // The actual endpoints of the API are split between those governing resources and those governing rates, and are documented in [subpackage resources] and [subpackage rates], respectively.
 // Therein, each individual endpoint is documented in a section of the package docstring whose title starts with "Endpoint:".
+// Some endpoints that are not limited to either resources or rates are described in the same way in this document.
 // The full URL of the endpoint shall be obtained by appending the subpath from the section header to the base URL, which is stored in the Keystone service catalog under service type "limitas".
 //
 // The documentation for an endpoint may refer to a request body being expected or a response body being generated on success.
@@ -113,7 +114,20 @@
 // When producing a successful response, the status code shall be 200 (OK) unless noted otherwise.
 // When producing an error response (with a status code between 400 and 599), Limes will include a response body of "Content-Type: text/plain" to indicate the error.
 //
+// # Endpoint: GET /v2/liquid/service-capacity-request/:serviceName
+//
+// Return the request body that Limes would use to query for capacity data from the respective service using the [LIQUID API].
+// This is intended as a tool for debugging the integration between Limes and the service.
+//   - On success, the response body payload will be of type [liquid.ServiceCapacityRequest].
+//
+// # Endpoint: GET /v2/liquid/service-usage-request/:serviceName/:projectUUID
+//
+// Return the request body that Limes would use to query for usage data for a single project from the respective service using the [LIQUID API].
+// This is intended as a tool for debugging the integration between Limes and the service.
+//   - On success, the response body payload will be of type [liquid.ServiceUsageRequest].
+//
 // [encoding/json/v2]: https://pkg.go.dev/encoding/json/v2
+// [LIQUID API]: https://pkg.go.dev/github.com/sapcc/go-api-declarations/liquid
 // [Limes]: https://github.com/sapcc/limes
 // [Keystone documentation]: https://docs.openstack.org/keystone/latest/admin/identity-concepts.html
 // [Keystone token]: https://docs.openstack.org/api-ref/identity/v3/index.html#password-authentication-with-scoped-authorization
