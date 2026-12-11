@@ -100,9 +100,8 @@ type CommitmentSplitRequest struct {
 }
 
 // CommitmentMergeRequest is the request payload format for POST /v2/resources/commitments/merge.
-//
-// All referenced commitments must belong to the same project, resource and availability zone.
 type CommitmentMergeRequest struct {
+	// Must all belong to the same project, resource and availability zone.
 	CommitmentUUIDs []CommitmentUUID `json:"commitmentUUIDs"`
 }
 
