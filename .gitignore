@@ -1,1 +1,4 @@
 /build/
+
+# output directories for fuzzing tests
+testdata/

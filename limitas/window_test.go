@@ -1,12 +1,18 @@
 // SPDX-FileCopyrightText: 2020 SAP SE or an SAP affiliate company
 // SPDX-License-Identifier: Apache-2.0
 
-package limesrates
+package limitas
 
-import "testing"
+import (
+	"testing"
+
+	"go.xyrillian.de/gg/assert"
+)
 
 func TestWindowSerializeRoundtrip(t *testing.T) {
 	tests := map[string]string{
+		"0ms":    "0ms",
+		"0h":     "0ms",
 		"1ms":    "1ms",
 		"500ms":  "500ms",
 		"1000ms": "1s",
@@ -23,14 +29,11 @@ func TestWindowSerializeRoundtrip(t *testing.T) {
 	}
 
 	for input, expected := range tests {
-		parsed, err := ParseWindow(input)
-		if err != nil {
-			t.Error(err.Error())
-			continue
-		}
-		actual := parsed.String()
-		if actual != expected {
-			t.Errorf("for input %q: expected %q, got %q", input, expected, actual)
-		}
+		t.Run(input, func(t *testing.T) {
+			parsed, err := ParseWindow(input)
+			if assert.ErrEqual(t, err, nil) {
+				assert.Equal(t, parsed.String(), expected)
+			}
+		})
 	}
 }
